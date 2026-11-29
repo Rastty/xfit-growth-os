@@ -2,9 +2,13 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## HOTOVO / OVĚŘENO — TURBO 29.11. (UX ořechová másla)
+
+- **Dvojí cenový výběr:** [PR #546](https://github.com/Rastty/xfit-growth-os/pull/546) MERGED `da7dd24381aa7f7305598ceff01eb0f78b41bdbe`, CI 46277221306 SUCCESS. WP #26178: nové responzivní karty podle suroviny zobrazují nejnižší cenu celého balení i nejnižší cenu za 100 g z přesně zobrazených variant, počet nabídek a skok na cenové srovnání. Výběr max. 3 rodin na skupinu nově zachová také nejlevnější balení v množině způsobilých rodin, i pokud je mimo první tři jednotkové ceny; ostatní filtry, příslušné affiliate URL a redakční obsah zachovány. [Release 46277265722](https://github.com/Rastty/xfit-growth-os/actions/runs/46277265722) spuštěn, bez receipt nepočítat do produkce. Další priorita: podobné dvojí cenové rozhodování u kaší či ořechů, podle skutečného katalogu, bez duplicit. GSC/GA4/Affial dopad UNKNOWN.
+
 ## HOTOVO / OVĚŘENO — TURBO 29.11. (UX šejkry a lahve)
 
-- **Price-first výběr:** [PR #545](https://github.com/Rastty/xfit-growth-os/pull/545) MERGED `f01f704409d4c0118e8546a35dc791f6a56b3dcc`, CI 46276306794 SUCCESS. WP #26176, dvě karty účelu s cenou od a počtem skutečně zobrazovaných nabídek, přímý skok na cenové srovnání, vlastní nádoba / celkové náklady včetně dopravy, stávající jediný writer. [Release 46276354618](https://github.com/Rastty/xfit-growth-os/actions/runs/46276354618) spuštěn; bez receipt nepočítat do produkce. Ověřen předchozí equipment read-only proof 46152537437 SUCCESS a handoff lívance 46263599074 SUCCESS. Další priorita: další unikátní nákupní záměr podle aktuálního stavu, nezdvojovat již implementované UX whey/kreatin/oblečení. GSC/GA4/Affial dopad UNKNOWN.
+- **Price-first výběr:** [PR #545](https://github.com/Rastty/xfit-growth-os/pull/545) MERGED `f01f704409d4c0118e8546a35dc791f6a56b3dcc`, CI 46276306794 SUCCESS. WP #26176, dvě karty účelu s cenou od a počtem skutečně zobrazovaných nabídek, přímý skok na cenové srovnání, vlastní nádoba / celkové náklady včetně dopravy, stávající jediný writer. [Release 46276354618](https://github.com/Rastty/xfit-growth-os/actions/runs/46276354618) SUCCESS: WP #26176, 6 karet (5 šejkrů, 1 láhev), 1 content-only POST, immutable backup + exact public readback + 375px preview/live PASS, dvě karty účelu a cena ověřeny, 0 merchant clicks. Skutečný sklad UNKNOWN. Ověřen předchozí equipment read-only proof 46152537437 SUCCESS a handoff lívance 46263599074 SUCCESS. Další priorita: další unikátní nákupní záměr podle aktuálního stavu, nezdvojovat již implementované UX whey/kreatin/oblečení. GSC/GA4/Affial dopad UNKNOWN.
 
 ## HOTOVO / OVĚŘENO — TURBO 29.11. (fitness lívance a palačinky)
 
