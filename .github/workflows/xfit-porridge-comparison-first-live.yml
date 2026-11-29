@@ -1,11 +1,7 @@
 name: XFIT Porridge Comparison First Live Release
-# New owned URL only. Once published, pin the returned post ID for a separate daily writer.
+# Initial publication complete: WP #26340. Manual new-only check only.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-porridge-comparison-first-live.yml'
 permissions:
   contents: read
 concurrency:
