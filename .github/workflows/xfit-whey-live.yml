@@ -37,8 +37,8 @@ concurrency:
 jobs:
   deploy:
     if: ${{ vars.XFIT_AFFIL_FEED_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     env:
       WP_BASE_URL: ${{ secrets.WP_BASE_URL }}
       WP_USERNAME: ${{ secrets.WP_USERNAME }}
@@ -78,3 +78,12 @@ jobs:
           retention-days: 7
       - name: Publish or update existing whey page and verify public permalink
         run: python -m scripts.xfit_whey_guide --deploy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify live whey comparison geometry and exact offer anchors
+        run: node tests/whey_comparison_live.cjs
