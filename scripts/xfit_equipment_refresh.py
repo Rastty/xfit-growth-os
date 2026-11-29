@@ -176,6 +176,14 @@ def snapshot():
         if training["id"]!=TRAINING_ID or training["link"]!=TRAINING_TARGET or CHOOSER not in training["content"]["raw"]:
             raise PublishError("Reviewed training chooser is not live")
         verify_public(TRAINING_TARGET,training["title"]["raw"],training["content"]["rendered"])
+    # Verify a new exercise destination before the first generated link appears.
+    ball_target = "https://xfit.cz/5-nejlepsich-pilates-cviceni-na-mici-pro-posileni-zad/"
+    if ball_target in editorial_links(new) and ball_target not in editorial_links(old):
+        from scripts.xfit_legacy_pilates_ball import read as read_ball, MARKER as BALL_MARKER
+        ball = read_ball()
+        if ball["id"] != 8128 or ball["link"] != ball_target or BALL_MARKER not in ball["content"]["raw"]:
+            raise PublishError("Reviewed Pilates ball guide not live")
+        verify_public(ball_target, ball["title"]["raw"], ball["content"]["rendered"])
     if SNAPSHOT.exists():
         raise PublishError("Refusing to overwrite prewrite backup")
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
