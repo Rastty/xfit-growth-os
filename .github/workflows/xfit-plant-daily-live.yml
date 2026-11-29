@@ -1,4 +1,5 @@
 name: XFIT Plant Protein Daily Live Refresh
+# Existing WP #26152: sole automatic release path for plant comparison.
 on:
   schedule:
     - cron: '07 6 * * *'
