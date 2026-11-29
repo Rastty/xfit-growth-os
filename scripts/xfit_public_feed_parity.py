@@ -27,7 +27,7 @@ from scripts.xfit_public_freshness import commercial_facts, product_card_texts, 
 from scripts.xfit_creatine_guide import build_tracked_url, validate_example
 from scripts.xfit_affil_deeplink import affiliate_signature
 from scripts.xfit_select import plant_powder, mass_grams
-from scripts.xfit_equipment_comparison import equipment_kind
+from scripts.xfit_equipment_comparison import equipment_kind, MAX_CARDS as EQUIPMENT_MAX_CARDS
 from scripts.xfit_drinkware_comparison import drinkware_kind
 from scripts.xfit_availability import delivery_state
 from scripts.wp_publish import PublishError
@@ -206,7 +206,8 @@ def expanded_cards(body, slug, base):
     parser.feed(body)
     visible = product_card_texts(body)
     titles = product_card_identities(body)
-    if (parser.depth or not (3 if kind == "drinkware" else 2) <= len(parser.cards) <= (8 if kind == "drinkware" else MAX_CARDS_PER_PAGE)
+    max_cards = (8 if kind == "drinkware" else EQUIPMENT_MAX_CARDS if kind == "equipment" else MAX_CARDS_PER_PAGE)
+    if (parser.depth or not (3 if kind == "drinkware" else 2) <= len(parser.cards) <= max_cards
             or len(visible) != len(parser.cards) or len(titles) != len(parser.cards)
             or not has_visible_disclosure(body)):
         raise ParityError("EXPANDED_INVALID_CARD_OR_DISCLOSURE")
