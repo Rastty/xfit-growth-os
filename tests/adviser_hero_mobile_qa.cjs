@@ -78,6 +78,20 @@ print(json.dumps(data, ensure_ascii=False))
           });
           assert.ok(educationFirst, 'whey label-price education must precede first merchant choice');
         }
+        const cards = page.locator('article.xfit-product-card');
+        const choices = page.locator('#xfit-' + kind + '-compare a[data-xfit-' + kind + '-compare]');
+        assert.equal(await choices.count(), await cards.count());
+        assert.ok(await cards.count() >= 2);
+        for (let i=0; i<await cards.count(); i++) {
+          const card = cards.nth(i), choice = choices.nth(i);
+          assert.equal(await choice.getAttribute('href'), '#' + await card.getAttribute('id'));
+          assert.ok((await choice.innerText()).includes((await card.locator('h3').innerText()).trim()));
+          for (const link of [choice,card.locator('a[rel~="sponsored"]')]) {
+            const b = await link.boundingBox();
+            assert.ok(b && b.height >= 44 && b.x >= -1 && b.x+b.width <= width+1, 'comparison geometry');
+          }
+        }
+        if (kind === 'whey') assert.ok((await choices.first().innerText()).includes('/ 100 g prášku'));
         if (width === 375) {
           const dir = path.resolve(__dirname, '../reports/browser-qa');
           fs.mkdirSync(dir, {recursive:true});
