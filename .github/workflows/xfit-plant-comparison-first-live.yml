@@ -1,11 +1,7 @@
 name: XFIT Plant Protein Comparison First Live Release
+# Initial creation is complete (WP #26152). Keep manual new-only recovery;
+# all routine changes belong to the existing daily source-bound writer.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-plant-comparison-first-live.yml'
-      - 'scripts/xfit_plant_comparison.py'
-      - 'tests/test_plant_comparison.py'
   workflow_dispatch:
 permissions:
   contents: read
