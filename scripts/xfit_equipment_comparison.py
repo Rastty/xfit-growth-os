@@ -188,7 +188,7 @@ def equipment_nav(groups):
                 '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;max-width:100%;">'+''.join(links[key])+'</div></div>')
     return ('<nav '+NAV_MARKER+' aria-label="Aktuální kategorie vybavení" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 4px;"><strong>Vyberte podle toho, co vám chybí</strong></p>'
-            '<p style="font-size:.88em;color:#33453e;margin:0 0 10px;">Nejnižší katalogové ceny z jednoho obchodu, bez dopravy. Počet zobrazených nabídek, ne počet variant skladem.</p>'
+            '<p style="font-size:.88em;color:#33453e;margin:0 0 10px;">Nejnižší katalogové ceny z jednoho obchodu, bez dopravy. Počet zobrazených nabídek, ne počet variant skladem.</p>' +
             ''.join(sections)+
             '<p style="margin:10px 0 0;"><a href="#xfit-gear-budget-v1" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;border-radius:8px;background:#115e59;color:#ffffff;font-weight:700;text-decoration:none;line-height:1.4;">Porovnat rozpočet včetně 0 Kč <span aria-hidden="true">→</span></a></p></nav>')
 

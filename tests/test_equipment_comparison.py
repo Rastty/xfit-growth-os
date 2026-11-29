@@ -99,7 +99,12 @@ class EquipmentTests(unittest.TestCase):
                        item(3, "Trhačky Warrior", 99, category=category),
                        item(4, "Figure 8 trhačky Warrior", 179, category=category))
         body=build_document(rows,BASE,SAMPLE)["content"]
+        self.assertEqual(body.count('<nav id="xfit-equipment-nav-v2"'),1)
+        self.assertEqual(body.count('</nav>'),1)
         self.assertIn('role="group" aria-label="Silový trénink a úchop"',body)
+        single=build_document(catalog(item(1,"Yoga Mat"),item(2,"Resistance Band")),BASE,SAMPLE)["content"]
+        self.assertEqual(single.count('<nav id="xfit-equipment-nav-v2"'),1)
+        self.assertNotIn('role="group" aria-label="Silový trénink a úchop"',single)
         self.assertIn('data-xfit-gear-overview="strap"',body)
         self.assertIn('data-xfit-compare-delta style="display:block;font-size:.88em;">O 80,00 Kč více',body)
         self.assertNotIn('data-xfit-gear-overview="mat"',body)
