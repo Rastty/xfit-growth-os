@@ -20,8 +20,19 @@ async function main() {
     assert.equal(await cards.count(),links.length);
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
+    const overview = page.locator('#xfit-plant-compare');
+    const choices = overview.locator('a[data-xfit-plant-compare]');
+    assert.equal(await choices.count(),links.length);
+    assert.equal(await overview.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+    const normal = text => text.replace(/\s+/gu,' ').trim();
     for(let i=0;i<links.length;i++){
       const c=cards.nth(i);
+      const choice=choices.nth(i);
+      assert.equal(await choice.getAttribute('href'),'#'+await c.getAttribute('id'));
+      assert.equal(normal(await choice.locator('[data-xfit-compare-title]').textContent()),normal(await c.locator('h3').textContent()));
+      assert.ok((await choice.textContent()).includes('/ 100 g prášku'));
+      const tap=await choice.boundingBox();
+      assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
       const box=await a.boundingBox();
       assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376,'CTA geometry');
@@ -34,4 +45,4 @@ async function main() {
     console.log(JSON.stringify({state:'PLANT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
-main().catch(()=>{console.error('PLANT_MOBILE_QA_FAILED');process.exitCode=2;});
+main().catch(error=>{console.error('PLANT_MOBILE_QA_FAILED: '+error.name);process.exitCode=2;});
