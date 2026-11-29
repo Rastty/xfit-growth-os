@@ -130,6 +130,38 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+def category_nav(groups):
+    """Two clear food families; minima refer only to visible offers."""
+    sections = []
+    seed_kinds = {"chia", "pumpkin", "sunflower", "hemp", "flax"}
+    for label, seeds in (("Ořechy a arašídy", False), ("Semínka", True)):
+        tiles = []
+        for kind, heading in GROUPS.items():
+            rows = groups[kind][:3]
+            if not rows or (kind in seed_kinds) != seeds:
+                continue
+            pack = min(row["price"] for row in rows)
+            unit = min(row["unit_price"] for row in rows)
+            portion = min((row["price"] * 10 / row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for row in rows)
+            count = len(rows)
+            count_label = "1 nabídka" if count == 1 else str(count) + " nabídky"
+            tiles.append(
+                '<a data-xfit-nuts-kind="' + kind + '" data-google-vignette="false" href="#xfit-nuts-compare-' + kind + '" '
+                'style="display:block;box-sizing:border-box;min-width:0;min-height:110px;padding:10px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+                '<strong style="display:block;color:#115e59;">' + heading + '</strong>'
+                '<span style="display:block;margin:4px 0;font-size:.85em;">Balení od <strong data-xfit-pack-min="true">' + money(pack) + '</strong></span>'
+                '<span style="display:block;font-size:.85em;">100 g od <strong data-xfit-unit-min="true">' + money(unit) + '</strong></span>'
+                '<span style="display:block;font-size:.9em;color:#115e59;">10 g od <strong data-xfit-portion-min="true">' + money(portion) + '</strong></span>'
+                '<span style="display:block;margin-top:4px;font-size:.82em;">' + count_label + ' <span aria-hidden="true">→</span></span></a>'
+            )
+        if tiles:
+            sections.append('<div role="group" aria-label="' + label + '"><p style="margin:12px 0 6px;"><strong>' + label + '</strong></p>'
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div></div>')
+    return ('<nav id="xfit-nuts-nav" aria-label="Druhy ořechů a semínek" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:10px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+            '<p style="margin:0;"><strong>Vyberte surovinu a rozpočet na recept</strong></p>' + ''.join(sections) +
+            '<p style="margin:10px 0 0;font-size:.9em;">Minima jsou ze zobrazených nabídek a nemusí patřit stejnému výrobku. Model 10 g je přísada do receptu, nikoli doporučená dávka. Ceny z jednoho obchodu bez dopravy; skutečný sklad není potvrzen.</p></nav>')
+
+
 def group_overview(rows, kind, start):
     """Compare exactly the selected packages; distinguish upfront and unit price."""
     minimum = min(row["price"] for row in rows)
@@ -144,10 +176,11 @@ def group_overview(rows, kind, start):
             '<span data-xfit-compare-pack style="display:block;margin:4px 0;font-size:.9em;">' + str(row["mass"]) + ' g · ' + money(row["price"]) + ' za balení' + badge + '</span>'
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">10 g: '+money((row["price"]*10/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
+            '<span data-xfit-compare-yield style="display:block;font-size:.85em;">Celých přídavků po 10 g: '+str(row["mass"]//10)+'</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
     return (
-        '<section id="xfit-nuts-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-nuts-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
         '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 g. Ceny bez dopravy a poplatků.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
@@ -162,7 +195,7 @@ def build_document(catalog, base, sample):
         '<p><strong>Jak vybrat ořechy a semínka?</strong> Zvolte konkrétní druh podle chuti a použití, ověřte složení a teprve poté porovnejte gramáž a cenu. Pokud máte doma vyhovující surovinu, nepotřebujete další. Níže najdete katalogové nabídky s cenou balení, 100 g a modelového přídavku 10 g do jídla.</p>',
         catalog_retrieval_notice(catalog),
         '<p><strong>Rozsah:</strong> katalog jednoho prodejce NaMaximum.cz; ceny bez dopravy a poplatků. Porovnáváme vždy stejný pojmenovaný druh, nikoli výživovou hodnotu různých druhů. Pražené, solené a ochucené varianty se mohou lišit; čtěte úplný název a etiketu. Pasty, směsi, prášky, doplňky a nejasná balení nezahrnujeme. Deset gramů je pouze výpočet ceny, nikoli doporučená denní dávka.</p>',
-        '<nav id="xfit-nuts-nav" aria-label="Druhy ořechů a semínek" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0;">'+''.join('<a data-google-vignette="false" href="#xfit-nuts-'+kind+'" style="display:block;box-sizing:border-box;min-height:44px;padding:12px;border:1px solid #b9d1c8;border-radius:8px;color:#115e59;background:#f4f9f6;text-decoration:none;"><strong>'+heading+'</strong><span style="display:block">Od '+money(min(row["price"] for row in groups[kind][:3]))+' za balení</span></a>' for kind,heading in GROUPS.items() if groups[kind])+'</nav>',
+        category_nav(groups),
         '<h2>Jak rozhodnout mezi malým a velkým balením</h2>',
         '<p>Modelově: 200 g za 80 Kč znamená 40 Kč za 100 g a 4 Kč za 10 g. Balení 500 g za 150 Kč vychází na 30 Kč za 100 g a 3 Kč za 10 g. Větší balení se vyplatí jen tehdy, když ho spotřebujete. Čísla jsou modelové příklady, nikoli ceny aktuálních produktů.</p>',
     ]
@@ -186,7 +219,7 @@ def build_document(catalog, base, sample):
                 '<p>'+delivery_note(item)+'</p>'
                 '<p><small>Partnerský odkaz · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
                 '<p style="margin:auto 0 0;padding-top:8px;"><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit cenu a etiketu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit cenu a etiketu</a></p></article>')
-        parts.append('</div><p><a data-google-vignette="false" href="#xfit-nuts-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a></p>')
+        parts.append('</div><p><a data-google-vignette="false" href="#xfit-nuts-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a> · <a data-google-vignette="false" href="#xfit-nuts-nav" style="display:inline-block;padding:12px 0;">Vybrat jiný druh</a></p>')
     parts += [
         '<h2>Co zkontrolovat na etiketě před nákupem</h2>',
         '<ul><li>Nejdříve alergeny: arašídy jsou luštěniny a patří mezi zvlášť označované alergeny. Vybrané skořápkové plody a sezam se také označují samostatně. Při alergii zkontrolujte i upozornění na možný křížový kontakt. Jiný druh není automaticky bezpečný.</li><li>Rozlište přírodní, pražené, solené a ochucené výrobky. Zkontrolujte sůl, případný přidaný olej a cukr v seznamu přísad. Název natural ani fotografie samy nedokládají složení.</li><li>U celých semen rozlišujte loupanou a neloupanou variantu. Nelze porovnávat cenu jedlých jader s hmotností skořápek. U pistácií, dýně a konopí vyžadujeme výslovné označení jader nebo loupání; u jiných druhů zkontrolujte etiketu.</li><li>Ověřte čistou hmotnost, datum minimální trvanlivosti, způsob skladování a konečnou cenu včetně dopravy.</li></ul>',
