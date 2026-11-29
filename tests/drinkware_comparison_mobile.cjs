@@ -12,10 +12,24 @@ async function main() {
     await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+doc.content+'</body></html>');
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.ok(links.length >= 3 && links.length <= 8);
+    const purpose=page.locator('#xfit-drink-purpose-nav-v1');
+    const expectedPurpose=await purpose.locator('[data-xfit-drink-purpose]').allTextContents();
     if(phase === 'live'){
+      await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
       await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
+    assert.equal(await purpose.count(),1);
+    const normalize=t=>t.replace(/\s+/gu,' ').trim();
+    assert.deepEqual((await purpose.locator('[data-xfit-drink-purpose]').allTextContents()).map(normalize),expectedPurpose.map(normalize));
+    for(const id of ['shaker','bottle']){
+      const tile=purpose.locator('[data-xfit-drink-purpose="'+id+'"]');
+      const box=await tile.boundingBox();
+      assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376);
+      assert.equal(await page.locator(await tile.getAttribute('href')).count(),1);
+    }
+    assert.equal(await page.locator('#xfit-drink-total-cost').count(),1);
+    assert.equal(await purpose.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
     const cards = page.locator('article.xfit-product-card[id^="xfit-drink-offer-"]');
     assert.equal(await cards.count(),links.length);
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
@@ -45,7 +59,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/drinkware-'+phase+'.png'});
-    console.log(JSON.stringify({state:'DRINKWARE_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'DRINKWARE_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,purpose_nav_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('DRINKWARE_MOBILE_QA_FAILED: '+error.name+' '+String(error.message||'').slice(0,100));process.exitCode=2;});

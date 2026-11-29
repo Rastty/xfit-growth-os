@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-from scripts.xfit_drinkware_comparison import CATALOG, PREPARED, SLUG, URL, build_document
+from scripts.xfit_drinkware_comparison import CATALOG, PREPARED, SLUG, URL, build_document, LEGACY_NAV, NAV_MARKER
 from scripts.xfit_catalog_retrieval import verified_catalog_fetch_time
 from scripts.xfit_editorial_gate import check_document
 from scripts.wp_publish import (
@@ -19,7 +19,9 @@ TITLE = "Šejkry a sportovní lahve: aktuální nabídky a praktický výběr"
 SNAPSHOT = Path("reports/backups/xfit-drinkware-before-refresh.json")
 RETRIEVAL = re.compile(r'<p class="xfit-feed-retrieval"><small>[^<]*(?:<strong>[^<]+</strong>)[^<]*</small></p>')
 START = '<h2 id="xfit-drink-shaker">Šejkry na míchání – aktuální nabídky</h2>'
-END = "<h2>Kolik zaplatíte při samostatné objednávce</h2>"
+LEGACY_END = "<h2>Kolik zaplatíte při samostatné objednávce</h2>"
+END = '<h2 id="xfit-drink-total-cost">Kolik zaplatíte při samostatné objednávce</h2>'
+NAV_BLOCK = re.compile(r'<nav '+re.escape(NAV_MARKER)+r'[^>]*>.*?</nav>', re.S)
 OFFER_HEADING = '<h2 id="xfit-drink-bottle">'
 MAX_BYTES = 400000
 GUIDE = Path("content/revisions/drinkware-buying-guide.html")
@@ -34,10 +36,10 @@ def sha(value):
 
 def segments(body):
     if (not isinstance(body, str) or not 1000 <= len(body.encode("utf-8")) <= MAX_BYTES
-            or body.count(START) != 1 or body.count(END) != 1 or body.count(OFFER_HEADING) != 1):
+            or body.count(START) != 1 or body.count(END)+body.count(LEGACY_END) != 1 or body.count(OFFER_HEADING) != 1):
         raise PublishError("Drinkware generated block boundaries missing or ambiguous")
     dates = list(RETRIEVAL.finditer(body))
-    begin, end = body.index(START), body.index(END)
+    begin, end = body.index(START), body.index(END if END in body else LEGACY_END)
     if len(dates) != 1 or dates[0].end() >= begin or not begin < body.index(OFFER_HEADING) < end:
         raise PublishError("Drinkware retrieval date or offer block order invalid")
     block = body[begin:end]
@@ -55,6 +57,22 @@ def splice(old, new):
     # All other existing editorial HTML survives byte-for-byte, even if a human
     # or a separate authorized editor has added a paragraph since launch.
     output = old[:d1] + new[n1:n2] + old[d2:b1] + new[m1:m2] + old[b2:]
+    generated = list(NAV_BLOCK.finditer(new))
+    existing = list(NAV_BLOCK.finditer(output))
+    if len(generated)!=1 or new.count(NAV_MARKER)!=1:
+        raise PublishError("Missing generated drinkware purpose navigation")
+    if NAV_MARKER in output:
+        if len(existing)!=1 or output.count(NAV_MARKER)!=1 or LEGACY_NAV in output:
+            raise PublishError("Ambiguous drinkware purpose navigation")
+        output=output[:existing[0].start()]+generated[0].group()+output[existing[0].end():]
+    else:
+        if output.count(LEGACY_NAV)!=1:
+            raise PublishError("Exact legacy drinkware navigation missing")
+        output=output.replace(LEGACY_NAV,generated[0].group(),1)
+    if output.count(LEGACY_END)==1 and END not in output:
+        output=output.replace(LEGACY_END,END,1)
+    elif output.count(END)!=1 or LEGACY_END in output:
+        raise PublishError("Drinkware total cost anchor drifted")
     if GUIDE_MARKER not in output:
         guide = GUIDE.read_text(encoding="utf-8").strip()
         if guide.count(GUIDE_MARKER) != 1 or output.count(GUIDE_ANCHOR) != 1:

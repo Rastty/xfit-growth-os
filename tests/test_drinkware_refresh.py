@@ -1,8 +1,9 @@
 import unittest
+import re
 from datetime import datetime, timezone
 from unittest.mock import patch
-from scripts.xfit_drinkware_comparison import build_document
-from scripts.xfit_drinkware_refresh import splice, segments, START, END
+from scripts.xfit_drinkware_comparison import build_document, NAV_MARKER, LEGACY_NAV
+from scripts.xfit_drinkware_refresh import splice, segments, START, END, LEGACY_END
 from scripts.wp_publish import MARKER, PublishError
 from test_drinkware_comparison import BASE, SAMPLE, catalog, row
 
@@ -27,7 +28,8 @@ class DrinkwareRefreshTests(unittest.TestCase):
         (od1, od2), (ob1, ob2) = segments(old)
         (nd1, nd2), (nb1, nb2) = segments(changed)
         self.assertEqual(old[:od1], changed[:nd1])
-        self.assertEqual(old[od2:ob1], changed[nd2:nb1])
+        pattern=r'<nav '+NAV_MARKER+r'[^>]*>.*?</nav>'
+        self.assertEqual(re.sub(pattern,"",old[od2:ob1],flags=re.S),re.sub(pattern,"",changed[nd2:nb1],flags=re.S))
         self.assertEqual(old[ob2:], changed[nb2:])
 
     def test_same_catalog_same_day_is_noop(self):
@@ -36,6 +38,15 @@ class DrinkwareRefreshTests(unittest.TestCase):
         upgraded = splice(old, body)
         self.assertIn('xfit-drinkware-buying-guide-v1', upgraded)
         self.assertEqual(splice(upgraded, body), upgraded)
+
+    def test_migrate_exact_old_nav(self):
+        body=source()
+        legacy=re.sub(r'<nav '+NAV_MARKER+r'[^>]*>.*?</nav>',LEGACY_NAV,body,flags=re.S).replace(END,LEGACY_END)
+        changed=splice(MARKER+"\n"+legacy,body)
+        self.assertEqual(changed.count(NAV_MARKER),1)
+        self.assertIn('href="#xfit-drink-total-cost"',changed)
+        self.assertNotIn(LEGACY_NAV,changed)
+        self.assertIn('Od 249,00 Kč',changed)
 
     def test_missing_duplicate_boundaries_or_unowned_source_fail(self):
         old = MARKER + "\n" + source()
