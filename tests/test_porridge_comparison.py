@@ -1,0 +1,26 @@
+import unittest
+from scripts.xfit_porridge_comparison import porridge_kind, shortlist, build_document
+from scripts.wp_publish import PublishError
+from test_equipment_comparison import item
+from test_plant_comparison import BASE,SAMPLE,catalog
+
+class PorridgeTests(unittest.TestCase):
+    def test_exact_mass_and_model_serving_price(self):
+        def row(i,title,price,category="Snídaňové kaše"):
+            return item(i,title,price,category=category)
+        a=row(1,"Instant Rice Porridge - Instantní rýžová kaše 1 kg",160)
+        b=row(2,"Instantní pohanková kaše 500 g",149)
+        c=row(3,"Rice Porridge Protein Chocolate 1 kg",250)
+        bad=row(4,"Instantní rýžová kaše 2 x 500 g",5)
+        self.assertIsNone(porridge_kind(row(5,"Instantní rýžová kaše",5,"Proteiny")))
+        self.assertIsNone(porridge_kind(row(6,"Rýžová mouka 1 kg",5)))
+        groups=shortlist(catalog(a,b,c,bad),BASE,SAMPLE)
+        self.assertEqual([x["id"] for x in groups["rice"]],["1"])
+        self.assertEqual([x["id"] for x in groups["protein"]],["3"])
+        self.assertEqual(str(groups["rice"][0]["unit_price"]),"16.00")
+        doc=build_document(catalog(a,b,c,bad),BASE,SAMPLE)
+        self.assertEqual(doc["content"].count('class="xfit-product-card"'),3)
+        self.assertIn("Modelová porce 50 g: 8,00 Kč",doc["content"])
+        self.assertNotIn("2 x 500 g",doc["content"])
+        with self.assertRaises(PublishError):
+            build_document(catalog(a,bad),BASE,SAMPLE)
