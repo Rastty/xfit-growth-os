@@ -1,11 +1,7 @@
 name: XFIT Nuts and Seeds Comparison First Live Release
-# New owned URL only.
+# Initial publication complete: WP #26342. Manual new-only check only.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-nuts-seeds-comparison-first-live.yml'
 permissions:
   contents: read
 concurrency:
