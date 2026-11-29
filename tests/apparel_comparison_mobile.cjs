@@ -30,6 +30,8 @@ async function main() {
     assert.deepEqual(await page.locator('h2[id^="xfit-apparel-"]').evaluateAll(els=>els.map(e=>e.id)),groupIds);
     const nav=page.locator(navSelector);
     assert.equal(await nav.count(),1);
+    assert.ok(await nav.evaluate(el=>el.classList.contains('google-anno-skip')));
+    const moneyValue=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
     assert.equal(await nav.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
     assert.deepEqual(await page.locator(categorySelector).evaluateAll(els=>els.map(a=>[a.getAttribute('href'),a.querySelector('[data-xfit-category-price]').textContent,a.querySelector('[data-xfit-category-sizes]').textContent])),expectedNav);
     for(const choice of await page.locator(categorySelector).all()){
@@ -43,12 +45,20 @@ async function main() {
       const sizes=await page.locator('#xfit-size-picker-'+kind+' li[data-xfit-size]').evaluateAll(els=>els.map(e=>e.dataset.xfitSize));
       const sizeText=await choice.locator('[data-xfit-category-sizes]').textContent();
       assert.equal(sizeText,'Velikosti: '+sizes.join(', '));
+      const labels=['shirt','hoodie','men-shorts','joggers'].includes(kind)?'Pánské oblečení':kind==='leggings'?'Fitness legíny':'Dámské oblečení';
+      assert.equal(await choice.locator('xpath=ancestor::div[@role="group"]').getAttribute('aria-label'),labels);
+      const values=(await page.locator('#xfit-size-picker-'+kind+' li[data-xfit-size] > strong').allTextContents()).map(t=>moneyValue(t.split('·')[1]));
+      const range=(await choice.locator('[data-xfit-size-range] strong').textContent()).split(' – ').map(moneyValue);
+      assert.equal(range[0],Math.min(...values));
+      assert.equal(range[range.length-1],Math.max(...values));
+      assert.equal(await choice.locator('[data-xfit-size-count]').textContent(),sizes.length+' různých označení');
     }
     assert.equal(await page.locator('#xfit-apparel-bra').count(),expectedBra);
     assert.equal(await page.locator('#xfit-apparel-top').count(),expectedTop);
     if(expectedBra){assert.equal(await page.locator('a[href="https://xfit.cz/jak-na-vyber-podprsenky/"]').count(),1);}
     const cards = page.locator('article.xfit-product-card[id^="xfit-apparel-offer-"]');
     assert.equal(await cards.count(),links.length);
+    assert.equal(await page.locator('.xfit-apparel-card-grid.google-anno-skip').count(),groupIds.length);
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
     for(let i=0;i<links.length;i++){
@@ -62,6 +72,7 @@ async function main() {
     assert.deepEqual(await page.locator(sizeSelector).evaluateAll(els=>els.map(a=>a.href)),sizeLinks);
     const pickers=page.locator('details[id^="xfit-size-picker-"]');
     for (const picker of await pickers.all()) {
+      assert.ok(await picker.evaluate(el=>el.classList.contains('google-anno-skip')));
       const summary=picker.locator('summary');
       assert.ok(await summary.isVisible());
       await summary.click();
@@ -85,7 +96,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/apparel-'+phase+'.png'});
-    console.log(JSON.stringify({state:'APPAREL_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,size_choices:sizeLinks.length,bra_section:expectedBra,top_section:expectedTop,groups:groupIds,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'APPAREL_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,size_choices:sizeLinks.length,size_price_range_verified:true,decision_ad_intent_exclusion_verified:true,bra_section:expectedBra,top_section:expectedTop,groups:groupIds,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
-main().catch(err=>{console.error('APPAREL_MOBILE_QA_FAILED: '+(err?.name==='AssertionError'?(err.message||'').split('\n')[0].slice(0,120):err?.name||'unknown'));process.exitCode=2;});
+main().catch(err=>{console.error('APPAREL_MOBILE_QA_FAILED: '+(err?.name==='AssertionError'?(err.message||'').split('\n')[0].slice(0,120):(err?.name||'unknown')+': '+String(err?.message||'').split('\n').slice(0,3).join(' ').slice(0,240)));process.exitCode=2;});

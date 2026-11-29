@@ -61,3 +61,17 @@ class ApparelTests(unittest.TestCase):
             self.assertEqual(apparel_kind(item(51,title,299,category=category)),kind)
         self.assertIsNone(apparel_kind(item(52,"Dámské tričko bez velikosti",299,category="Dámská trička")))
         self.assertIsNone(apparel_kind(item(53,"Fitness legíny S",299,category="Dámské šortky")))
+
+    def test_grouped_navigation_price_ranges_and_scoped_ad_protection(self):
+        rows=catalog(item(1,"Pánské tričko A M",199,path="shirt-a",category="Pánská trička"),
+                     item(2,"Pánské tričko A XL",299,path="shirt-a",category="Pánská trička"),
+                     item(3,"Pánská mikina B L",499,category="Pánské mikiny"),
+                     item(4,"Fitness legíny C S",399,category="Fitness legíny"))
+        body=build_document(rows,BASE,SAMPLE)["content"]
+        self.assertIn('role="group" aria-label="Pánské oblečení"',body)
+        self.assertIn('role="group" aria-label="Fitness legíny"',body)
+        self.assertNotIn('role="group" aria-label="Dámské oblečení"',body)
+        self.assertIn('199,00 Kč – 299,00 Kč',body)
+        self.assertIn('id="xfit-size-picker-shirt" class="google-anno-skip"',body)
+        self.assertEqual(body.count('class="xfit-apparel-card-grid google-anno-skip"'),3)
+        self.assertEqual(body.count('id="xfit-apparel-nav"'),1)
