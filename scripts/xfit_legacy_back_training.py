@@ -163,7 +163,7 @@ def revised(row):
     parts=['<p><img src="'+html.escape(u,quote=True)+'" alt="Původní ilustrační fotografie silového tréninku" loading="lazy" style="max-width:100%;height:auto;" /></p>' for u in main]
     extras=[u for u in inventory if u not in main]
     if extras:parts.append('<details><summary>Původní obrazové přílohy</summary><ul>'+''.join('<li><a href="'+html.escape(u,quote=True)+'">Obrazová příloha '+str(i+1)+'</a></li>' for i,u in enumerate(extras))+'</ul></details>')
-    parts.append('<p><small>Původní ilustrační video: <a href="'+video_url+'">Původní video</a>. Historický odkaz, nikoli instruktáž cviků. Další články: <a href="'+CATEGORY+'">kategorie hubnutí a diety</a>.</small></p>')
+    parts.append('<p><small>Původní ilustrační video: <a href="'+video_url+'">Původní video</a>. Historický odkaz, nikoli instruktáž cviků. Další články: <a href="'+CATEGORY+'">kategorie trénink</a>.</small></p>')
     body=BODY.read_text(encoding="utf-8").strip()
     if body.count(MARKER)!=1 or body.count(PLACEHOLDER)!=1:raise PublishError("Reviewed revision missing")
     body=body.replace(PLACEHOLDER,"\n".join(parts))
