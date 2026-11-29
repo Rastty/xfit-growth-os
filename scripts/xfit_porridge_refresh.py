@@ -148,10 +148,10 @@ def apply():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("step", choices=("prepare", "snapshot", "apply"))
+    parser.add_argument("step", choices=("snapshot", "apply"))
     args = parser.parse_args()
     try:
-        {"prepare": prepare, "snapshot": snapshot, "apply": apply}[args.step]()
+        {"snapshot": snapshot, "apply": apply}[args.step]()
     except (PublishError, ValueError, OSError, KeyError, TypeError) as exc:
         print("XFIT_PORRIDGE_REFRESH_BLOCKED: " + type(exc).__name__)
         raise SystemExit(2)
