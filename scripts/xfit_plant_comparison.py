@@ -114,10 +114,11 @@ def build_document(catalog, base, sample):
             '<p style="margin:auto 0 0;padding-top:8px;"><a href="' + html.escape(item["affiliate_url"], quote=True) +
             '" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit cenu a etiketu: ' +
             attr + ' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;'
-            'background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit cenu a etiketu</a></p><p><a href="#xfit-plant-compare" style="display:inline-block;padding:12px 0;">Zpět na porovnání balení</a></p></article>'
+            'background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit cenu a etiketu</a></p></article>'
         )
     parts += [
         '</div>',
+        '<p><a href="#xfit-plant-compare" style="display:inline-block;padding:12px 0;">Zpět na porovnání balení</a></p>',
         '<h2>Jak vybrat konkrétní zdroj bílkovin</h2>',
         '<p>Sója, hrách, rýže a směsi jsou různé zdroje, nikoli automaticky zaměnitelné výrobky. Začněte u surovin uvedených na etiketě, nikoli u slova „vegan“ v názvu. Při výběru porovnejte obsah bílkovin na 100 g samotného prášku, příchuť, úplné složení a případné alergeny. Samotný rostlinný název neprokazuje vhodnost při potravinové alergii.</p>',
         '<p>Pokud si nejste jistí, zda bude prášek vyhovovat při běžné přípravě, může být menší balení praktičtější i při vyšší ceně na 100 g. Nekupujte zásobu jen proto, že má výhodnější přepočet. U zcela rozdílných výrobků porovnávejte cenu až po kontrole, že oba odpovídají vašemu účelu.</p>',
