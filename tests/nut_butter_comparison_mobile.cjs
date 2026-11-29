@@ -12,7 +12,10 @@ async function main() {
     await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+doc.content+'</body></html>');
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.ok(links.length >= 2 && links.length <= 9);
+    const nav=page.locator('#xfit-butter-category-nav-v2');
+    const expected=await nav.locator('[data-xfit-butter-kind]').allTextContents();
     if(phase === 'live'){
+      await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
       await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
@@ -22,6 +25,26 @@ async function main() {
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
     const overviews = page.locator('section[id^="xfit-butter-compare-"]');
     assert.ok(await overviews.count()>=1 && await overviews.count()<=3);
+    assert.equal(await nav.count(),1);
+    const categoryTiles=nav.locator('[data-xfit-butter-kind]');
+    const clean=t=>t.replace(/\s+/gu,' ').trim();
+    assert.deepEqual((await categoryTiles.allTextContents()).map(clean),expected.map(clean));
+    assert.equal(await categoryTiles.count(),await overviews.count());
+    assert.equal(await nav.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+    for(let i=0;i<await categoryTiles.count();i++){
+      const tile=categoryTiles.nth(i);
+      const target=page.locator(await tile.getAttribute('href'));
+      assert.equal(await target.count(),1);
+      const box=await tile.boundingBox();
+      assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376);
+      const moneyValue=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
+      const packs=await target.locator('[data-xfit-compare-pack]').allTextContents();
+      const packValues=packs.map(t=>moneyValue(t.split('·')[1].split('za balení')[0]));
+      const units=await target.locator('[data-xfit-compare-unit]').allTextContents();
+      const unitValues=units.map(t=>moneyValue(t.split('/')[0]));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-butter-pack-min]').textContent()),Math.min(...packValues));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-butter-unit-min]').textContent()),Math.min(...unitValues));
+    }
     const choices=overviews.locator('a[data-xfit-butter-compare]');
     assert.equal(await choices.count(),links.length);
     const normal=t=>t.replace(/\s+/gu,' ').trim();
@@ -47,7 +70,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/nut-butter-'+phase+'.png'});
-    console.log(JSON.stringify({state:'NUT_BUTTER_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'NUT_BUTTER_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
-main().catch(error=>{console.error('NUT_BUTTER_MOBILE_QA_FAILED: '+error.name);process.exitCode=2;});
+main().catch(error=>{console.error('NUT_BUTTER_MOBILE_QA_FAILED: '+error.name+' '+String(error.message||'').slice(0,120));process.exitCode=2;});

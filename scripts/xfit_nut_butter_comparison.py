@@ -103,6 +103,38 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+def displayed_rows(rows):
+    selected = rows[:3]
+    if not selected:
+        return []
+    cheapest = min(rows, key=lambda row: (row["price"], row["unit_price"], row["id"]))
+    if cheapest not in selected:
+        selected = selected[:2] + [cheapest]
+    return sorted(selected, key=lambda row: (row["unit_price"], row["price"], row["id"]))
+
+
+def category_nav(groups):
+    tiles = []
+    for kind, heading in GROUPS.items():
+        rows = displayed_rows(groups[kind])
+        if not rows:
+            continue
+        count = len(rows)
+        count_text = "1 nabídka" if count == 1 else str(count)+" nabídky"
+        tiles.append(
+            '<a data-xfit-butter-kind="'+kind+'" data-google-vignette="false" href="#xfit-butter-compare-'+kind+'" '
+            'style="display:block;box-sizing:border-box;min-width:0;min-height:120px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+            '<strong style="display:block;color:#115e59;">'+heading+'</strong>'
+            '<span style="display:block;font-size:.88em;margin:4px 0;">Balení od <strong data-xfit-butter-pack-min="true">'+money(min(row["price"] for row in rows))+'</strong></span>'
+            '<span style="display:block;font-size:.95em;color:#115e59;">100 g od <strong data-xfit-butter-unit-min="true">'+money(rows[0]["unit_price"])+'</strong></span>'
+            '<span style="display:block;font-size:.85em;margin-top:6px;">'+count_text+' <span aria-hidden="true">→</span></span></a>'
+        )
+    return ('<nav aria-label="Druhy másel" id="xfit-butter-category-nav-v2" style="box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+            '<p style="margin:0 0 8px;"><strong>Vyberte surovinu a způsob porovnání</strong></p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">'+''.join(tiles)+'</div>'
+            '<p style="margin:10px 0 0;font-size:.9em;">Nejnižší cena balení a nejnižší cena za 100 g mohou patřit různým výrobkům. Ceny z jednoho obchodu bez dopravy; zobrazené nabídky nejsou potvrzením skladu. Pokud vám vlastní balení vyhovuje, nekupujte další.</p></nav>')
+
+
 def group_overview(rows, kind, start):
     """Compare exactly the selected packages; distinguish upfront and unit price."""
     minimum = min(row["price"] for row in rows)
@@ -119,7 +151,7 @@ def group_overview(rows, kind, start):
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
     return (
-        '<section id="xfit-butter-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-butter-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
         '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 g. Ceny bez dopravy a poplatků.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
@@ -134,7 +166,7 @@ def build_document(catalog, base, sample):
         '<p><strong>Arašídové, mandlové nebo kešu máslo?</strong> Nejprve vyberte surovinu, kterou běžně používáte, a teprve poté velikost balení. Pokud máte doma vyhovující máslo, další nepotřebujete. Níže najdete skutečné katalogové nabídky s přepočtem na 100 g, nikoli výživový žebříček.</p>',
         catalog_retrieval_notice(catalog),
         '<p><strong>Rozsah:</strong> výběr jednoho prodejce NaMaximum.cz; ceny bez dopravy a poplatků. Porovnáváme vždy výrobky ve stejné skupině podle ceny za 100 g. Název sám nepotvrzuje podíl ořechů, arašídů ani další složky. Při alergii zkontrolujte úplnou etiketu včetně možného křížového kontaktu.</p>',
-        '<nav aria-label="Druhy másel"><ul>'+''.join('<li><a data-google-vignette="false" href="#xfit-butter-'+kind+'" style="display:inline-block;padding:12px 0">'+heading+'</a></li>' for kind,heading in GROUPS.items() if groups[kind])+'</ul></nav>',
+        category_nav(groups),
         '<h2>Jak rozhodnout mezi malým a velkým balením</h2>',
         '<p>Modelově: 250 g za 100 Kč vychází na 40 Kč za 100 g; 500 g za 170 Kč na 34 Kč za 100 g. Druhé balení je levnější na gramáž, první znamená menší jednorázovou útratu. Pokud větší balení nespotřebujete včas, nižší jednotková cena nemusí být výhodná. Nejde o ceny aktuálních produktů.</p>',
     ]
@@ -144,7 +176,7 @@ def build_document(catalog, base, sample):
             continue
         parts += ['<h2 id="xfit-butter-'+kind+'">'+heading+' – katalogové nabídky</h2>',
                   '<p>V této skupině řadíme podle ceny za 100 g. Složení, konzistenci a alergeny ověřte u konkrétní varianty.</p>' if n==0 else '<p>Porovnejte cenu a velikost balení; úplné složení najdete na etiketě.</p>' if n<=3 else '<p>Zkontrolujte deklarovanou surovinu, gramáž a podmínky skladování.</p>']
-        selected = groups[kind][:3]
+        selected = displayed_rows(groups[kind])
         parts += [group_overview(selected, kind, n+1), '<div class="xfit-butter-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
         for item in selected:
             n+=1
