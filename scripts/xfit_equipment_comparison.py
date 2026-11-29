@@ -29,7 +29,7 @@ GROUPS = {
             "Ověřte délku, šířku, tloušťku a povrch. Ne každá podložka se hodí pro dynamický pohyb nebo odkládání závaží."),
     "band": ("Odporové gumy", "xfit-os-vyber-odporove-gumy",
              "Ověřte tvar, délku, rozsah odporu při uvedeném natažení a způsob uchycení. Barva není jednotnou stupnicí mezi výrobci."),
-    "ball": ("Gymnastické míče (fitball)", None,
+    "ball": ("Gymnastické míče (fitball)", "5-nejlepsich-pilates-cviceni-na-mici-pro-posileni-zad",
              "Vybírejte rozměr podle zamýšleného pohybu, návodu a skutečných rozměrů. Zkontrolujte deklarované zatížení, nafukování, protiskluznost a dostatek volného prostoru. Nestabilní míč není nutný pro začátečníka."),
     "massage": ("Masážní válce a míčky v sadě", None,
                 "Sada má smysl jen pokud využijete její součásti. Ověřte přesný obsah, rozměry, materiál a pokyny pro používání. Nepoužívejte bolestivý tlak ani pomůcku jako náhradu zdravotní péče."),
@@ -224,6 +224,8 @@ def build_document(catalog, base, sample):
         if not groups[kind]:
             continue
         guide_link = (' <a href="https://xfit.cz/' + guide + '/">Podrobný návod k výběru</a>.') if guide else ""
+        if kind == "ball":
+            guide_link = ' <a href="https://xfit.cz/' + guide + '/" style="display:inline-block;min-height:44px;box-sizing:border-box;padding:12px 0;color:#115e59;font-weight:700;">Jak vybrat velikost míče a začít cvičit</a>.'
         if kind in ("glove", "belt", "strap"):
             guide_link = ' <a href="#xfit-strength-accessory-guide-v1">Podrobný průvodce velikostí a výběrem</a>.'
         parts += [
