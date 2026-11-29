@@ -1,0 +1,70 @@
+name: XFIT Pancake Snacks Handoff
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-pancake-snacks-handoff.yml'
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate existing release safeguards
+        run: python -m unittest discover -s tests -v
+      - name: Capture reviewed exact existing article and destination
+        run: python -m scripts.xfit_pancake_snacks_handoff snapshot
+      - name: Immutable original
+        uses: actions/upload-artifact@v4
+        with:
+          name: pancake-snacks-handoff-original
+          path: reports/backups/xfit-pancake-snacks-handoff-original.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Publish reviewed revision and verify exact live body
+        run: python -m scripts.xfit_pancake_snacks_handoff apply
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify live mobile guide and exact internal target
+        run: |
+          node - <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{const browser=await chromium.launch({headless:true});try{
+            const page=await browser.newPage({viewport:{width:375,height:812}});
+            await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
+            await page.goto('https://xfit.cz/jaky-typ-proteinu-si-vybrat-pro-pripravu-proteinovych-snacku-a-napoju/',{waitUntil:'domcontentloaded',timeout:45000});
+            const guide=page.locator('#xfit-protein-snacks-v1');
+            await guide.waitFor({state:'visible',timeout:15000});
+            const p=guide.locator('p[data-xfit-handoff="xfit-pancake-snacks-7195-20261129"]');
+            assert.equal(await p.count(),1);
+            const a=p.locator('a');
+            const target='https://xfit.cz/fitness-livance-zdrava-a-chutna-volba-pro-snidani/';
+            assert.equal(await a.getAttribute('href'),target);
+            assert.ok(await a.isVisible());
+            assert.equal(await p.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+            await page.goto(target,{waitUntil:'domcontentloaded',timeout:45000});
+            assert.equal(await page.locator('#xfit-pancake-guide-v1').count(),1);
+            assert.equal(await page.locator('#xfit-pancake-classic').count(),1);
+            console.log('PANCAKE_SNACKS_HANDOFF_MOBILE_VERIFIED');
+          }finally{await browser.close()}})().catch(e=>{console.error(e.name);process.exitCode=2});
+          JS
