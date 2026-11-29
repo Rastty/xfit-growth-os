@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/xfit-nut-butter-daily-live.yml'
       - 'scripts/xfit_nut_butter_refresh.py'
+      - 'scripts/xfit_nut_butter_comparison.py'
+      - 'tests/nut_butter_comparison_mobile.cjs'
       - 'tests/test_nut_butter_refresh.py'
       - 'content/revisions/nut-butter-buying-guide.html'
 permissions:
