@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/xfit-plant-daily-live.yml'
       - 'scripts/xfit_plant_refresh.py'
+      - 'scripts/xfit_plant_comparison.py'
+      - 'tests/plant_comparison_mobile.cjs'
       - 'tests/test_plant_refresh.py'
 permissions:
   contents: read
