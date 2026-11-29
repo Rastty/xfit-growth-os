@@ -44,7 +44,7 @@ def comparison_overview(chosen):
         price = f'{offer["price_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         unit = f'{offer["price_per_100g_powder_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         rows.append(
-            '<a data-xfit-whey-compare="'+str(i)+'" data-google-vignette="false" href="#xfit-offer-'+str(i)+'" '
+            '<a data-xfit-whey-compare="'+str(i)+'" href="#xfit-offer-'+str(i)+'" data-google-vignette="false" '
             'style="display:block;min-width:0;box-sizing:border-box;min-height:110px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
             '<strong style="display:block;color:#115e59;">'+title+'</strong>'
             '<span style="display:block;margin:4px 0;font-size:.9em;">'+str(offer["mass_g"])+' g · '+price+' Kč za balení</span>'
