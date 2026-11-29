@@ -1,0 +1,61 @@
+name: XFIT Back Training Source Discovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-back-training-source-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Find exact legacy back training source (GET only)
+        run: |
+          python - <<'PY'
+          import json,re,time,hashlib
+          from urllib.parse import urlencode,urlsplit,urljoin
+          from scripts.wp_publish import wp_request,normalized_base,editorial_links,plain
+          from scripts.xfit_select import folded
+          from scripts.xfit_legacy_fitness_fabric_guide import Images
+          from scripts.xfit_coupon_cleanup import stripped,QUARANTINE_IDS
+          from scripts.xfit_legacy_mat_release import stable_metadata
+          rows={}
+          for term in ('záda','zádových svalů','posilování zad'):
+              found=wp_request(normalized_base(),'posts?'+urlencode({'search':term,'context':'edit','status':'publish','per_page':60,'_fields':'id,slug,status,link,title,content,excerpt,categories,tags,sticky,featured_media,modified_gmt'}))
+              for p in found:
+                  rows[p['id']]=p
+              time.sleep(2)
+          candidates=[]
+          for p in rows.values():
+              title=plain(p['title']['raw'])
+              t=folded(title)
+              if p['id'] in QUARANTINE_IDS or p['slug'].startswith('xfit-os-') or not re.search(r'\b(?:zad|zada|zadov\w*)\b',t) or not re.search(r'cvik|trenink|posil|sval',t):continue
+              if re.search(r'bolest|rehabil|zran|lecba|operac|onemocn|skolioz',t):continue
+              if p['link']!='https://xfit.cz/'+p['slug']+'/':continue
+              raw=p['content']['raw']
+              if 'id="xfit-' in raw:continue
+              clean,n=stripped(raw)
+              safe=lambda u: {'host':urlsplit(urljoin(p['link'],u)).hostname,'path':urlsplit(urljoin(p['link'],u)).path[:220]}
+              links=[safe(u) for u in editorial_links(clean)]
+              imgs=[]
+              for source in (raw,p['content']['rendered']):
+                  parser=Images();parser.feed(source)
+                  imgs.append([safe(i.get('src','')) for i in parser.images if i.get('src') and not i['src'].startswith('data:')])
+              candidates.append({'id':p['id'],'slug':p['slug'],'title':title,'words':len(plain(raw).split()),'sha':hashlib.sha256(raw.encode()).hexdigest(),'coupon_count':n,'links':links[:30],'images':imgs,'embedded':re.findall(r'<\s*(iframe|video|audio|script|form|object|embed)\b',clean,re.I),'excerpt':plain(clean)[:700],'modified_gmt':p['modified_gmt']})
+          print(json.dumps({'state':'BACK_TRAINING_SOURCE_CANDIDATES','search_rows':len(rows),'candidates':candidates[:12],'wordpress_writes':0},ensure_ascii=False))
+          PY
