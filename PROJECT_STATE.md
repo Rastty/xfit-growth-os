@@ -1,6 +1,12 @@
-# XFIT — PROJECT_STATE (2026-11-28, TURBO)
+# XFIT — PROJECT_STATE (2026-11-29, TURBO)
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
+
+## HOTOVO / OVĚŘENO — TURBO 29.11. (UX syrovátkového poradce + katalogová parita)
+
+- **Whey price-first UX:** [PR #505](https://github.com/Rastty/xfit-growth-os/pull/505) MERGED `51ee3bfeca36ac9c360dcd80a29173576cb3d676`, exact-head CI [46242485886](https://github.com/Rastty/xfit-growth-os/actions/runs/46242485886) SUCCESS a mobilní preview [46242485782](https://github.com/Rastty/xfit-growth-os/actions/runs/46242485782) SUCCESS (320/375/768 px). Existující WP #25456, [syrovátkový poradce](https://xfit.cz/xfit-os-syrovatkovy-protein-porovnani/): přehled všech variant, cena balení a za 100 g prášku, přesné lokální skoky, responzivní karty a plnošířkové CTA; zachovány alergeny, no-buy, rozpočty a partnerské odkazy. [Release 46242585405](https://github.com/Rastty/xfit-growth-os/actions/runs/46242585405) `live_verified`, public_site_modified=true po záloze; následná browser QA FAILED na porovnání vykresleného názvu varianty s detailem. Příčina neověřena; neopakovat POST jen kvůli QA, provést GET-only recovery a teprve podle důkazu případnou opravu.
+- **Parita vybavení:** předchozí [Affiliate Link Health 46235061449](https://github.com/Rastty/xfit-growth-os/actions/runs/46235061449) FAILED `EXPANDED_INVALID_CARD_OR_DISCLOSURE`. Zjištěn zastaralý limit 6 karet v auditním parseru, zatímco produkční builder má 9 karet a vyšší explicitní limit. [PR #506](https://github.com/Rastty/xfit-growth-os/pull/506) MERGED `3ebaf2b49b8d96cf7113d734cf8d0c774a75524a`, CI [46242684768](https://github.com/Rastty/xfit-growth-os/actions/runs/46242684768) SUCCESS; používá limit samotného builderu a test 7 skutečných fixture karet. [Read-only audit 46242726683](https://github.com/Rastty/xfit-growth-os/actions/runs/46242726683) zatím bez ověřeného výsledku, 0 plánovaných WordPress zápisů. Nelze zatím potvrdit, že limit byl jedinou příčinou chyby.
+- **Další priorita:** GET-only ověřit whey názvy/anchor geometrii bez opakovaného POST; poté další unikátní archivní článek o posilování zad a navigace. GSC/GA4/Affial skutečné výsledky a druhý schválený prodejce neověřeny. #445 (samostatné označení nejlevnějšího balení), #468 (oblečení), #500 (Chromium kreatin) nedotčeny.
 
 ## HOTOVO / OVĚŘENO — TURBO 28.11. (UX porovnání kreatinu)
 
