@@ -1,0 +1,50 @@
+name: XFIT Pancake Source Review
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-pancake-source-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Find existing pancake and pancake-recipe candidates (GET only)
+        run: |
+          python - <<'PY'
+          import json,re,hashlib
+          from urllib.parse import urlsplit,urljoin
+          from scripts.wp_publish import wp_request,normalized_base,editorial_links,plain
+          from scripts.xfit_legacy_fitness_fabric_guide import Images
+          from scripts.xfit_coupon_cleanup import stripped
+          from urllib.parse import urlencode
+          rows={}
+          import time
+          for term in ("palačinky","lívance"):
+              found=wp_request(normalized_base(),"posts?"+urlencode({"search":term,"context":"edit","status":"publish","per_page":50,"_fields":"id,slug,status,link,title,content,modified_gmt"}))
+              for row in found:
+                  if re.search(r"palačink|lívanc",row["title"]["raw"],re.I):
+                      rows[row["id"]]=row
+              time.sleep(2)
+          for row in sorted(rows.values(),key=lambda x:x["id"]):
+              raw=row['content']['raw']; clean,n=stripped(raw)
+              safe=lambda u: {'host':urlsplit(urljoin(row['link'],u)).hostname,'path':urlsplit(urljoin(row['link'],u)).path[:220]}
+              parser=Images();parser.feed(raw)
+              print(json.dumps({'state':'PANCAKE_SOURCE_CANDIDATE','id':row['id'],'slug':row['slug'],'title':row['title']['raw'],'link':row['link'],'status':row['status'],'sha':hashlib.sha256(raw.encode()).hexdigest(),'words':len(plain(raw).split()),'text':plain(clean)[:4500],'links':[safe(u) for u in editorial_links(clean)],'images':[safe(i.get('src','')) for i in parser.images if i.get('src') and not i['src'].startswith('data:')],'embedded':re.findall(r'<\s*(iframe|video|audio|script|form|object|embed)\b',clean,re.I),'coupon_count':n,'wordpress_writes':0},ensure_ascii=False))
+          print(json.dumps({"state":"PANCAKE_SOURCE_REVIEW_COMPLETE","matching_titles":len(rows),"wordpress_writes":0}))
+          PY
