@@ -149,6 +149,9 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+# Google AdSense ad intents exclusion, narrowly limited to the decision UI:
+# https://support.google.com/adsense/answer/13844047
+# Do not exclude the whole article or change other advertising formats.
 BUDGET_MARKER = 'id="xfit-gear-budget-v1"'
 NAV_MARKER = 'id="xfit-equipment-nav-v2"'
 LEGACY_NAV = '<nav aria-label="Výběr vybavení"><ul><li><a href="#xfit-gear-mat" style="display:inline-block;padding:12px 0;">Potřebuji podložku</a></li><li><a href="#xfit-gear-band" style="display:inline-block;padding:12px 0;">Potřebuji odporovou gumu</a></li></ul></nav>'
@@ -186,7 +189,7 @@ def equipment_nav(groups):
         if links[key]:
             sections.append('<div role="group" aria-label="'+label+'"><p style="margin:10px 0 6px;"><strong>'+label+'</strong></p>'
                 '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;max-width:100%;">'+''.join(links[key])+'</div></div>')
-    return ('<nav '+NAV_MARKER+' aria-label="Aktuální kategorie vybavení" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+    return ('<nav '+NAV_MARKER+' class="google-anno-skip" aria-label="Aktuální kategorie vybavení" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 4px;"><strong>Vyberte podle toho, co vám chybí</strong></p>'
             '<p style="font-size:.88em;color:#33453e;margin:0 0 10px;">Nejnižší katalogové ceny z jednoho obchodu, bez dopravy. Počet zobrazených nabídek, ne počet variant skladem.</p>' +
             ''.join(sections)+
@@ -201,7 +204,7 @@ def budget_block(groups):
         '<strong>'+OPTIONAL_LABELS[kind]+': od '+money(groups[kind][0]["price"])+'</strong> – volitelná pomůcka</a></p>'
         for kind in OPTIONAL_GROUPS if groups.get(kind)
     )
-    return ('<section '+BUDGET_MARKER+' aria-label="Rozpočet na domácí cvičení" style="border:1px solid #cdded7;border-radius:12px;padding:14px;margin:16px 0;background:#f6faf8;overflow-wrap:anywhere">'
+    return ('<section '+BUDGET_MARKER+' class="google-anno-skip" aria-label="Rozpočet na domácí cvičení" style="border:1px solid #cdded7;border-radius:12px;padding:14px;margin:16px 0;background:#f6faf8;overflow-wrap:anywhere">'
         '<h2>Kolik stojí základní vybavení na domácí cvičení?</h2>'
         '<p>Vyberte jen to, co vám chybí. Níže jsou nejnižší ceny způsobilých katalogových nabídek v jednotlivých skupinách, nikoli doporučení kvality.</p>'
         '<p><strong>0 Kč – využiji vlastní vybavení.</strong> Pokud mi vyhovuje, nic dalšího nepotřebuji.</p>'
@@ -228,7 +231,7 @@ def quick_compare(rows, kind, start):
             '<span data-xfit-compare-delta style="display:block;font-size:.88em;">'+difference+'</span>'
             '<span style="display:block;margin-top:5px;font-size:.85em;">Detail nabídky <span aria-hidden="true">→</span></span></a>'
         )
-    return ('<section data-xfit-gear-overview="'+kind+'" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;padding:12px;margin:12px 0;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+    return ('<section data-xfit-gear-overview="'+kind+'" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;padding:12px;margin:12px 0;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 8px;"><strong>Porovnejte '+str(len(rows))+' nabídky</strong> – rozdíl v ceně bez dopravy, ne hodnocení kvality nebo velikosti.</p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">'+''.join(tiles)+'</div></section>')
 
@@ -263,7 +266,7 @@ def build_document(catalog, base, sample):
         overview = quick_compare(selected, kind, n+1)
         if overview:
             parts.append(overview)
-        parts.append('<div data-xfit-offer-grid="'+kind+'" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:100%;box-sizing:border-box;margin:12px 0 24px;">')
+        parts.append('<div data-xfit-offer-grid="'+kind+'" class="google-anno-skip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:100%;box-sizing:border-box;margin:12px 0 24px;">')
         for item in selected:
             n += 1
             title = html.escape(item["title"])
