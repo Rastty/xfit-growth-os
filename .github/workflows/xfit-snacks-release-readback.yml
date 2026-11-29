@@ -1,0 +1,61 @@
+name: XFIT Protein Snacks Release Readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-snacks-release-readback.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-protein-snacks-original
+          run-id: 46253203323
+          github-token: ${{ github.token }}
+          path: reports/original
+      - name: Determine actual source after uncertain write (GET only)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.xfit_legacy_protein_snacks import read,sha,revised,URL,TITLE,MARKER,KEPT_LINKS,TARGET
+          from scripts.wp_publish import verify_public,editorial_links
+          from scripts.xfit_legacy_mat_release import stable_metadata
+          saved=json.loads(Path("reports/original/xfit-legacy-protein-snacks-original.json").read_text())
+          old=saved["before"]
+          expected,words,_,_=revised(old)
+          assert sha(expected)==saved["after_sha"]
+          actual=read()
+          raw=actual["content"]["raw"]
+          result={"state":"SNACKS_READBACK","id":actual["id"],"old_exact":raw==old["content"]["raw"],"new_exact":raw==expected,"new_marker":MARKER in raw,"metadata_exact":stable_metadata(old)==stable_metadata(actual),"old_sha":sha(old["content"]["raw"]),"expected_sha":sha(expected),"actual_sha":sha(raw),"required_paths":all(u in editorial_links(raw) for u in KEPT_LINKS|{TARGET}),"wordpress_writes":0}
+          print(json.dumps(result,ensure_ascii=False))
+          if raw==expected and result["metadata_exact"]:
+              verify_public(URL,TITLE,actual["content"]["rendered"])
+              print(json.dumps({"state":"SNACKS_PUBLIC_EXACT_RECOVERY_VERIFIED","id":actual["id"],"words":words,"wordpress_writes":0}))
+          elif raw==old["content"]["raw"] and result["metadata_exact"]:
+              verify_public(URL,TITLE,actual["content"]["rendered"])
+              print("SNACKS_PUBLIC_OLD_SOURCE_UNCHANGED")
+          else:
+              import difflib
+              # Never output private source; only characterize differences.
+              sm=difflib.SequenceMatcher(None,expected.splitlines(),raw.splitlines(),autojunk=False)
+              print(json.dumps({"state":"SNACKS_SOURCE_DIFFERENCE","opcodes":[(t,b-a,d-c) for t,a,b,c,d in sm.get_opcodes() if t!="equal"],"metadata_equal_fields":{k:old.get(k)==actual.get(k) for k in ("title","excerpt","categories","tags","sticky","featured_media","slug","status")},"wordpress_writes":0}))
+          PY
