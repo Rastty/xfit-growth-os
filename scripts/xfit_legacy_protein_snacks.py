@@ -6,7 +6,7 @@ import re
 import sys
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, urljoin, parse_qs, unquote, quote, urlunsplit
-from scripts.wp_publish import normalized_base, wp_request, PublishError, verify_public, normalize_visible, article_visible, editorial_links
+from scripts.wp_publish import normalized_base, wp_request, PublishError, verify_public, normalize_visible, article_visible, editorial_links, classify_wp_write_failure
 from scripts.xfit_legacy_mat_release import stable_metadata
 from scripts.xfit_legacy_fitness_fabric_guide import Images, media_url as strict_media_url, local_image
 from scripts.xfit_coupon_cleanup import QUARANTINE_IDS, stripped
@@ -203,10 +203,11 @@ def apply():
         ledger_reserve(ledger,[before["id"]])
     try:
         wp_request(normalized_base(),"posts/"+str(before["id"]),payload={"content":new})
-    except (PublishError,OSError,ValueError,TypeError):
-        pass
+    except (PublishError,OSError,ValueError,TypeError) as exc:
+        print(json.dumps({"state":"PROTEIN_SNACKS_WRITE_DIAGNOSTIC","classification":classify_wp_write_failure(exc),"post_attempts":1,"post_id":POST_ID}))
     after=read()
     if after["content"]["raw"]!=new or stable_metadata(after)!=stable_metadata(before):
+        print(json.dumps({"state":"PROTEIN_SNACKS_WRITE_READBACK","old_exact":after["content"]["raw"]==before["content"]["raw"],"new_exact":after["content"]["raw"]==new,"metadata_exact":stable_metadata(after)==stable_metadata(before),"post_attempts":1}))
         raise PublishError("Exact source and metadata not verified; no retry")
     verify_public(URL,TITLE,after["content"]["rendered"])
     if coupons:
