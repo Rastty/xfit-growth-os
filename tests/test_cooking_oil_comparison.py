@@ -1,0 +1,27 @@
+import unittest
+from scripts.xfit_cooking_oil_comparison import cooking_oil_kind, volume_ml, shortlist, build_document
+from scripts.wp_publish import PublishError
+from test_equipment_comparison import item
+from test_plant_comparison import BASE,SAMPLE,catalog
+
+class CookingOilTests(unittest.TestCase):
+    def test_exact_volume_and_recipe_cost(self):
+        def row(i,title,price,category="Oleje ve spreji"):
+            return item(i,title,price,category=category)
+        a=row(1,"Extra panenský olivový olej ve spreji 200ml",120)
+        b=row(2,"Kokosový olej ve spreji 400 ml",180)
+        bad=row(3,"Olivový olej ve spreji 2 x 200 ml",5)
+        self.assertEqual(volume_ml("Olivový olej 0,2 l"),200)
+        for title in ("2 x 200 ml","200 ml + 100 ml","200 g","200 ml 400 ml","3 ks 200 ml"):
+            self.assertIsNone(volume_ml(title),title)
+        self.assertIsNone(cooking_oil_kind(row(4,"Magnesiový olej ve spreji 200 ml",5)))
+        self.assertIsNone(cooking_oil_kind(row(5,"Olivový olej ve spreji 200 ml",5,"Kosmetika")))
+        groups=shortlist(catalog(a,b,bad),BASE,SAMPLE)
+        self.assertEqual([x["id"] for x in groups["olive"]],["1"])
+        self.assertEqual(str(groups["olive"][0]["unit_price"]),"60.00")
+        doc=build_document(catalog(a,b,bad),BASE,SAMPLE)
+        self.assertEqual(doc["content"].count('class="xfit-product-card"'),2)
+        self.assertIn("Modelové použití 5 ml: 3,00 Kč",doc["content"])
+        self.assertNotIn("2 x 200 ml",doc["content"])
+        with self.assertRaises(PublishError):
+            build_document(catalog(a,bad),BASE,SAMPLE)
