@@ -2,6 +2,10 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## HOTOVO / OVĚŘENO — TURBO 29.11. (UX šejkry a lahve)
+
+- **Price-first výběr:** [PR #545](https://github.com/Rastty/xfit-growth-os/pull/545) MERGED `f01f704409d4c0118e8546a35dc791f6a56b3dcc`, CI 46276306794 SUCCESS. WP #26176, dvě karty účelu s cenou od a počtem skutečně zobrazovaných nabídek, přímý skok na cenové srovnání, vlastní nádoba / celkové náklady včetně dopravy, stávající jediný writer. [Release 46276354618](https://github.com/Rastty/xfit-growth-os/actions/runs/46276354618) spuštěn; bez receipt nepočítat do produkce. Ověřen předchozí equipment read-only proof 46152537437 SUCCESS a handoff lívance 46263599074 SUCCESS. Další priorita: další unikátní nákupní záměr podle aktuálního stavu, nezdvojovat již implementované UX whey/kreatin/oblečení. GSC/GA4/Affial dopad UNKNOWN.
+
 ## HOTOVO / OVĚŘENO — TURBO 29.11. (fitness lívance a palačinky)
 
 - **Zdroj:** [PR #541](https://github.com/Rastty/xfit-growth-os/pull/541) MERGED `588cdb5a16eae78e4afc4a204915836e2dacfafd`, CI 46263039177 SUCCESS. [GET-only 46263082873](https://github.com/Rastty/xfit-growth-os/actions/runs/46263082873) SUCCESS: 12 souvisejících publikovaných titulů, zvolen WP #3984 s obecným snídaňovým záměrem; ostatních 11 URL beze změny. Výběr podle relevance, nikoli neověřené návštěvnosti.
