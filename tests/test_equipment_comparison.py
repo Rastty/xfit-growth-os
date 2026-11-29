@@ -105,7 +105,10 @@ class EquipmentTests(unittest.TestCase):
         single=build_document(catalog(item(1,"Yoga Mat"),item(2,"Resistance Band")),BASE,SAMPLE)["content"]
         self.assertEqual(single.count('<nav id="xfit-equipment-nav-v2"'),1)
         self.assertNotIn('role="group" aria-label="Silový trénink a úchop"',single)
-        self.assertIn('data-xfit-gear-overview="strap"',body)
+        self.assertIn('data-xfit-gear-overview="strap" class="google-anno-skip"',body)
+        self.assertIn('id="xfit-equipment-nav-v2" class="google-anno-skip"',body)
+        self.assertIn('id="xfit-gear-budget-v1" class="google-anno-skip"',body)
+        self.assertIn('data-xfit-offer-grid="strap" class="google-anno-skip"',body)
         self.assertIn('data-xfit-compare-delta style="display:block;font-size:.88em;">O 80,00 Kč více',body)
         self.assertNotIn('data-xfit-gear-overview="mat"',body)
         self.assertIn('href="#xfit-gear-offer-4"',body)

@@ -32,6 +32,8 @@ async function main() {
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
     assert.equal(await nav.count(),1);
+    assert.equal(await nav.evaluate(el=>el.classList.contains('google-anno-skip')),true,'decision nav protection');
+    assert.equal(await budget.evaluate(el=>el.classList.contains('google-anno-skip')),true,'budget protection');
     assert.deepEqual((await nav.locator('[data-xfit-gear-choice]').allTextContents()).map(norm),expectedChoiceTexts.map(norm),'feed-bound category text');
     assert.equal(await nav.locator('[data-xfit-nav-price]').count(),expectedNav.length-1);
     for(const choice of await nav.locator('[data-xfit-gear-choice]').all()){
@@ -44,6 +46,7 @@ async function main() {
     assert.equal(await grids.count(),expectedNav.length-1);
     for(let i=0;i<await grids.count();i++){
       assert.equal(await grids.nth(i).evaluate(el=>el.scrollWidth>el.clientWidth+2),false,'product grid overflow');
+      assert.equal(await grids.nth(i).evaluate(el=>el.classList.contains('google-anno-skip')),true,'product grid protection');
     }
     assert.deepEqual(await nav.locator('a').evaluateAll(els=>els.map(a=>a.getAttribute('href'))),expectedNav,'category navigation targets');
     assert.equal(await nav.evaluate(el=>el.scrollWidth>el.clientWidth+2),false,'category navigation overflow');
@@ -74,6 +77,7 @@ async function main() {
       assert.equal(await overview.count(),count>1?1:0);
       if(count<2)continue;
       assert.equal(await overview.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+      assert.equal(await overview.evaluate(el=>el.classList.contains('google-anno-skip')),true,'comparison protection');
       const tiles=overview.locator('[data-xfit-gear-compare]');
       assert.equal(await tiles.count(),count);
       const min=moneyValue(await offers.first().locator('p strong').first().textContent());
@@ -146,7 +150,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/equipment-'+phase+'.png',timeout:15000,animations:'disabled'});
-    console.log(JSON.stringify({state:'EQUIPMENT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,budget_verified:true,navigation_verified:true,quick_compare_verified:true,compared_cards:expectedCompare.length,optional_groups:expectedOptional,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'EQUIPMENT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,budget_verified:true,navigation_verified:true,quick_compare_verified:true,decision_ad_intent_exclusion_verified:true,compared_cards:expectedCompare.length,optional_groups:expectedOptional,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(err=>{console.error('EQUIPMENT_MOBILE_QA_FAILED: '+(err?.name==='AssertionError' ? (err.message||'').split('\n')[0].slice(0,120) : (err?.name||'unknown')+': '+String(err?.message||'').split('\n').slice(0,3).join(' ').slice(0,240)));process.exitCode=2;});
