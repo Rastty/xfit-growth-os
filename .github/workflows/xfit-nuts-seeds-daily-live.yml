@@ -3,6 +3,13 @@ on:
   schedule:
     - cron: '29 7 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-nuts-seeds-daily-live.yml'
+      - 'scripts/xfit_nuts_seeds_comparison.py'
+      - 'scripts/xfit_nuts_seeds_refresh.py'
+      - 'tests/nuts_seeds_comparison_mobile.cjs'
 permissions:
   contents: read
   actions: read
@@ -51,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nuts_seeds-original-before-refresh
-          path: reports/backups/xfit-nuts_seeds-before-refresh.json
+          path: reports/backups/xfit-nuts-before-refresh.json
           retention-days: 7
           if-no-files-found: error
       - name: Refresh only generated sections and verify live

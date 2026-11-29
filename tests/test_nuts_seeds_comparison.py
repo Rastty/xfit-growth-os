@@ -26,3 +26,17 @@ class NutsSeedsTests(unittest.TestCase):
         self.assertNotIn("2 x 500 g",doc["content"])
         with self.assertRaises(PublishError):
             build_document(catalog(a,bad),BASE,SAMPLE)
+
+    def test_nav_separates_food_families_and_matches_recipe_budget(self):
+        a=item(1,"Mandle Natural 500 g",150,category="Ořechy a semínka")
+        b=item(2,"Mandle Natural 200 g",80,category="Ořechy a semínka")
+        c=item(3,"Chia semínka 500 g",100,category="Ořechy a semínka")
+        body=build_document(catalog(a,b,c),BASE,SAMPLE)["content"]
+        self.assertIn('data-xfit-pack-min="true">80,00 Kč',body)
+        self.assertIn('data-xfit-unit-min="true">30,00 Kč',body)
+        self.assertIn('data-xfit-portion-min="true">3,00 Kč',body)
+        self.assertIn('Celých přídavků po 10 g: 50',body)
+        self.assertIn('role="group" aria-label="Ořechy a arašídy"',body)
+        self.assertIn('role="group" aria-label="Semínka"',body)
+        self.assertIn('href="#xfit-nuts-compare-chia"',body)
+        self.assertNotIn('data-xfit-nuts-kind="pumpkin"',body)
