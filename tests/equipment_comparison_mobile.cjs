@@ -149,4 +149,4 @@ async function main() {
     console.log(JSON.stringify({state:'EQUIPMENT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,budget_verified:true,navigation_verified:true,quick_compare_verified:true,compared_cards:expectedCompare.length,optional_groups:expectedOptional,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
-main().catch(err=>{console.error('EQUIPMENT_MOBILE_QA_FAILED: '+(err?.name==='AssertionError' ? (err.message||'').split('\n')[0].slice(0,120) : err?.name||'unknown'));process.exitCode=2;});
+main().catch(err=>{console.error('EQUIPMENT_MOBILE_QA_FAILED: '+(err?.name==='AssertionError' ? (err.message||'').split('\n')[0].slice(0,120) : (err?.name||'unknown')+': '+String(err?.message||'').split('\n').slice(0,3).join(' ').slice(0,240)));process.exitCode=2;});
