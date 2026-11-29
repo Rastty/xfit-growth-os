@@ -25,3 +25,14 @@ class CookingOilTests(unittest.TestCase):
         self.assertNotIn("2 x 200 ml",doc["content"])
         with self.assertRaises(PublishError):
             build_document(catalog(a,bad),BASE,SAMPLE)
+
+    def test_nav_and_batch_cost_match_visible_offers(self):
+        a=item(1,"Olivový olej ve spreji 200 ml",120,category="Oleje ve spreji")
+        b=item(2,"Olivový olej ve spreji 400 ml",180,category="Oleje ve spreji")
+        body=build_document(catalog(a,b),BASE,SAMPLE)["content"]
+        self.assertIn('data-xfit-pack-min="true">120,00 Kč',body)
+        self.assertIn('data-xfit-unit-min="true">45,00 Kč',body)
+        self.assertIn('data-xfit-portion-min="true">2,25 Kč',body)
+        self.assertIn('150 ml: 67,50 Kč',body)
+        self.assertIn('href="#xfit-oil-compare-olive"',body)
+        self.assertNotIn('data-xfit-oil-kind="avocado"',body)
