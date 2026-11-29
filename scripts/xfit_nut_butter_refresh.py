@@ -20,7 +20,7 @@ TITLE = "Arašídová a ořechová másla: srovnání cen za 100 g"
 SNAPSHOT = Path("reports/backups/xfit-nut-butter-before-refresh.json")
 RETRIEVAL = re.compile(r'<p class="xfit-feed-retrieval"><small>[^<]*(?:<strong>[^<]+</strong>)[^<]*</small></p>')
 END = "<h2>Co zkontrolovat na etiketě před nákupem</h2>"
-NAV = re.compile(r'<nav aria-label="Druhy másel">.*?</nav>', re.S)
+NAV = re.compile(r'<nav aria-label="Druhy másel"(?: id="xfit-butter-category-nav-v2" style="[^"]*")?>.*?</nav>', re.S)
 HEADING = re.compile(r'<h2 id="xfit-butter-(?:peanut|almond|cashew)">[^<]+</h2>')
 MAX_BYTES = 400000
 GUIDE = Path("content/revisions/nut-butter-buying-guide.html")
