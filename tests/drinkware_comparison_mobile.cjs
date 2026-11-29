@@ -20,8 +20,22 @@ async function main() {
     assert.equal(await cards.count(),links.length);
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
+    const overviews = page.locator('section[id^="xfit-drink-compare-"]');
+    assert.equal(await overviews.count(),2);
+    const choices=overviews.locator('a[data-xfit-drink-compare]');
+    assert.equal(await choices.count(),links.length);
+    const normal=t=>t.replace(/\s+/gu,' ').trim();
+    for(let i=0;i<2;i++) assert.equal(await overviews.nth(i).evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
     for(let i=0;i<links.length;i++){
       const c=cards.nth(i);
+      const choice=choices.nth(i);
+      assert.equal(await choice.getAttribute('href'),'#'+await c.getAttribute('id'));
+      assert.equal(await choice.getAttribute('data-google-vignette'),'false');
+      assert.equal(normal(await choice.locator('[data-xfit-compare-title]').textContent()),normal(await c.locator('h3').textContent()));
+      const price=normal(await c.locator('p strong').first().textContent()).replace(/^Cena nabídky:\s*/u,'');
+      assert.equal(normal(await choice.locator('strong').nth(1).textContent()),price);
+      const tap=await choice.boundingBox();
+      assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
       const box=await a.boundingBox();
       assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376,'CTA geometry');
@@ -34,4 +48,4 @@ async function main() {
     console.log(JSON.stringify({state:'DRINKWARE_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
-main().catch(()=>{console.error('DRINKWARE_MOBILE_QA_FAILED');process.exitCode=2;});
+main().catch(error=>{console.error('DRINKWARE_MOBILE_QA_FAILED: '+error.name+' '+String(error.message||'').slice(0,100));process.exitCode=2;});

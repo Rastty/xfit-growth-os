@@ -1,11 +1,6 @@
 name: XFIT Drinkware Comparison First Live Release
+# Initial publication is complete (WP #26176). Keep manual new-only recovery.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-drinkware-comparison-first-live.yml'
-      - 'scripts/xfit_drinkware_comparison.py'
-      - 'tests/test_drinkware_comparison.py'
   workflow_dispatch:
 permissions:
   contents: read

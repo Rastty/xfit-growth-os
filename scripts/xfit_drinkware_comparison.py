@@ -98,6 +98,26 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+def group_overview(rows, kind, start):
+    """Price-first local choices from exactly the displayed catalogue cards."""
+    tiles = []
+    for index, row in enumerate(rows, start):
+        title = html.escape(row["title"])
+        tiles.append(
+            '<a data-xfit-drink-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-drink-offer-' + str(index) +
+            '" style="display:block;box-sizing:border-box;min-width:0;min-height:100px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+            '<strong data-xfit-compare-title style="display:block;color:#115e59;">' + title + '</strong>'
+            '<strong style="display:block;font-size:1.2em;margin:4px 0;color:#115e59;">' + money(row["price"]) + '</strong>'
+            '<span style="display:block;font-size:.85em;color:#33453e;">Detail varianty <span aria-hidden="true">→</span></span></a>'
+        )
+    return (
+        '<section id="xfit-drink-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["price"]) + '</strong></p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">Řazeno podle ceny varianty bez dopravy a poplatků, nikoli podle kvality či objemu.</p>'
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
+    )
+
+
 def build_document(catalog, base, sample):
     groups=shortlist(catalog,base,sample)
     if len(groups["shaker"]) < 2 or not groups["bottle"]:
@@ -113,17 +133,20 @@ def build_document(catalog, base, sample):
     n=0
     for kind,(heading,caution) in GROUPS.items():
         parts += ['<h2 id="xfit-drink-'+kind+'">'+heading+' – aktuální nabídky</h2>','<p>'+caution+'</p>']
-        for item in groups[kind][:5 if kind=="shaker" else 3]:
+        selected = groups[kind][:5 if kind=="shaker" else 3]
+        parts += [group_overview(selected, kind, n+1), '<div class="xfit-drink-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
+        for item in selected:
             n+=1
             title=html.escape(item["title"])
             attr=html.escape(item["title"],quote=True)
-            pic=('<p><img src="'+html.escape(item["image"],quote=True)+'" alt="'+attr+'" loading="lazy" width="120" height="120" style="max-width:100%;object-fit:contain;" /></p>' if item["image"] else "")
-            parts.append('<article class="xfit-product-card" id="xfit-drink-offer-'+str(n)+'" style="border:1px solid #dce5e8;border-radius:12px;padding:16px;margin:16px 0;overflow-wrap:anywhere;">'
-                '<h3>'+title+'</h3>'+pic+
-                '<p><strong>Cena nabídky: '+money(item["price"])+'</strong> (bez dopravy a poplatků).</p>'
+            pic=('<p><img src="'+html.escape(item["image"],quote=True)+'" alt="'+attr+'" loading="lazy" width="120" height="120" style="display:block;margin:0 auto;width:120px;height:120px;max-width:100%;object-fit:contain;" /></p>' if item["image"] else "")
+            parts.append('<article class="xfit-product-card" id="xfit-drink-offer-'+str(n)+'" style="display:flex;flex-direction:column;min-width:0;box-sizing:border-box;scroll-margin-top:100px;border:1px solid #b9d1c8;border-radius:12px;padding:12px;margin:0;background:#fff;color:#172d26;overflow-wrap:anywhere;">'
+                '<h3 style="font-size:1.05rem;line-height:1.35;margin:0 0 8px;color:#172d26;">'+title+'</h3>'+pic+
+                '<p><strong style="font-size:1.25em;color:#115e59;">Cena nabídky: '+money(item["price"])+'</strong> (bez dopravy a poplatků).</p>'
                 '<p>'+delivery_note(item)+'</p>'
                 '<p><small>Partnerský odkaz · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
-                '<p><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit variantu a cenu: '+attr+' (nová karta)" style="display:inline-block;min-height:44px;box-sizing:border-box;padding:12px 16px;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit variantu a cenu</a></p></article>')
+                '<p style="margin:auto 0 0;padding-top:8px;"><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit variantu a cenu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit variantu a cenu</a></p></article>')
+        parts.append('</div><p><a data-google-vignette="false" href="#xfit-drink-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a></p>')
     parts += [
         '<h2>Kolik zaplatíte při samostatné objednávce</h2>',
         '<p>U levného příslušenství může doprava změnit rozhodnutí. Modelově: nádoba za 80 Kč s dopravou za 70 Kč stojí celkem 150 Kč. Přidáte-li ji k už plánované objednávce za stejných přepravních podmínek, dodatečný náklad může být jen 80 Kč. Jde o ilustrační částky, nikoli nabídku obchodu. Nekupujte nepotřebné zboží kvůli dopravě zdarma.</p>',
