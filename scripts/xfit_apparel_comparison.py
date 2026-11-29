@@ -170,16 +170,40 @@ def size_picker(kind, variants):
             continue
         label = html.escape(item["title"])
         attr = html.escape(item["title"], quote=True)
-        rows.append('<li style="margin:0 0 8px;padding:8px 0;border-bottom:1px solid #dce5e8;overflow-wrap:anywhere" data-xfit-size="'+size+'">'
-            '<strong>'+size+' · '+money(item["price"])+'</strong><br> '+label+'<br> '
+        rows.append('<li style="list-style:none;margin:0;padding:10px;border:1px solid #dce5e8;border-radius:8px;background:#fff;color:#172d26;overflow-wrap:anywhere;min-width:0;box-sizing:border-box;" data-xfit-size="'+size+'">'
+            '<strong style="color:#115e59;font-size:1.1em;">'+size+' · '+money(item["price"])+'</strong><br> '+label+'<br> '
             '<small>'+delivery_note(item)+'</small><br> '
             '<a href="'+html.escape(item["affiliate_url"], quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" '
-            'aria-label="Ověřit velikost a cenu: '+attr+' (nová karta)" style="display:inline-block;min-height:44px;box-sizing:border-box;padding:12px 0;font-weight:700;">Ověřit tuto variantu</a></li>')
+            'aria-label="Ověřit velikost a cenu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:10px;margin-top:8px;text-align:center;background:#115e59;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Ověřit tuto variantu</a></li>')
     return ('<details id="xfit-size-picker-'+kind+'" style="border:1px solid #cdded7;border-radius:10px;padding:12px;margin:12px 0;background:#f6faf8">'
         '<summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:10px 0;font-weight:700">Vybrat podle velikosti ('+str(len(rows))+' položek)</summary>'
         '<p>'+GROUPS[kind][0]+': nejnižší katalogová cena způsobilé varianty v každé uvedené velikosti, nikoli doporučení kvality. Ceny bez dopravy. Označení velikosti ověřte v tabulce výrobce. Chybějící velikost neznamená, že ji obchod nemá.</p>'
-        '<ul style="padding-left:20px">'+''.join(rows)+'</ul>'
-        '<p><small>Partnerské odkazy · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p></details>')
+        '<p><small>Partnerské odkazy · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
+        '<ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;padding:0;margin:8px 0;box-sizing:border-box;">'+''.join(rows)+'</ul></details>')
+
+
+def category_navigation(groups, by_size):
+    """Show only displayed categories, exact size tokens and eligible prices."""
+    tiles = []
+    for kind, (heading, _) in GROUPS.items():
+        rows = groups[kind]
+        if not rows:
+            continue
+        variants = by_size[kind]
+        sizes = [size for size in SIZE_ORDER if size in variants]
+        tiles.append(
+            '<a data-xfit-apparel-category="' + kind + '" data-google-vignette="false" href="#xfit-apparel-' + kind +
+            '" style="display:block;box-sizing:border-box;min-width:0;min-height:100px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+            '<strong style="display:block;color:#115e59;">' + heading + ' <span aria-hidden="true">→</span></strong>'
+            '<strong data-xfit-category-price style="display:block;font-size:1.15em;color:#115e59;margin:4px 0;">Od ' + money(rows[0]["price"]) + '</strong>'
+            '<span data-xfit-category-sizes style="display:block;font-size:.85em;color:#33453e;">Velikosti: ' + ', '.join(sizes) + '</span></a>'
+        )
+    return (
+        '<nav aria-label="Výběr oblečení" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<p style="margin:0 0 8px;"><strong>Vyberte typ oblečení a zkontrolujte svou velikost</strong></p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">Ceny od nejlevnější způsobilé varianty v kategorii, bez dopravy. Přehled velikostí z katalogu není potvrzením skladu ani stejné ceny pro každou velikost.</p>'
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></nav>'
+    )
 
 
 def build_document(catalog, base, sample):
@@ -191,7 +215,7 @@ def build_document(catalog, base, sample):
     parts=[
         '<p><strong>Tričko, mikina nebo legíny na trénink?</strong> Nejdřív rozhodněte podle toho, co ve vašem šatníku skutečně chybí, a vyberte velikost podle vlastních rozměrů. Pokud vám stávající oblečení vyhovuje, nic dalšího kupovat nemusíte.</p>',
         catalog_retrieval_notice(catalog),
-        '<nav aria-label="Výběr oblečení"><ul>'+''.join('<li><a href="#xfit-apparel-'+kind+'" style="display:inline-block;padding:12px 0">'+heading+'</a></li>' for kind,(heading,_) in GROUPS.items() if groups[kind])+'</ul></nav>',
+        category_navigation(groups, by_size),
         '<p><strong>Rozsah:</strong> katalogové nabídky do 2 000 Kč za konkrétní variantu od jediného prodejce NaMaximum.cz; ceny bez dopravy a poplatků. Nejde o srovnání celého trhu ani hodnocení kvality. U každé položky uvádíme pouze velikost výslovně uvedenou v katalogovém názvu. Cena ani dostupnost jiné velikosti z této nabídky nevyplývá.</p>',
         '<h2>Jak vybrat velikost bez zbytečného vracení</h2>',
         '<ul><li><strong>Trička a mikiny:</strong> změřte obvod hrudníku a porovnejte jej s tabulkou výrobce. U mikiny počítejte i s vrstvou pod ní.</li><li><strong>Legíny:</strong> změřte pas a boky a ověřte délku. Stejné označení M nemusí znamenat stejný střih u různých značek.</li><li><strong>Využití:</strong> při dřepu, běhu nebo práci s činkami se musí oblečení pohodlně pohybovat; průsvitnost, elasticitu ani odvod potu nelze spolehlivě odvodit z ceny nebo fotografie.</li></ul>',
@@ -205,17 +229,20 @@ def build_document(catalog, base, sample):
             parts.append('<p><a href="https://xfit.cz/vyber-spravneho-materialu-pro-damske-fitness-obleceni-rady-od-expertu/">Jak porovnat materiály fitness oblečení a jejich údržbu</a>.</p>')
         if kind == "bra":
             parts.append('<p><a href="https://xfit.cz/jak-na-vyber-podprsenky/">Průvodce měřením velikosti a výběrem sportovní podprsenky podle aktivity</a>.</p>')
+        parts.append('<p><strong>Vybrané produktové rodiny</strong> – zkontrolujte uvedenou velikost před nákupem.</p>')
+        parts.append('<div class="xfit-apparel-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">')
         for item in groups[kind][:3]:
             n+=1
             title=html.escape(item["title"])
             attr=html.escape(item["title"],quote=True)
-            pic=('<p><img src="'+html.escape(item["image"],quote=True)+'" alt="'+attr+'" loading="lazy" width="120" height="120" style="max-width:100%;object-fit:contain;" /></p>' if item["image"] else "")
-            parts.append('<article class="xfit-product-card" id="xfit-apparel-offer-'+str(n)+'" style="border:1px solid #dce5e8;border-radius:12px;padding:16px;margin:16px 0;overflow-wrap:anywhere;">'
-                '<h3>'+title+'</h3>'+pic+
+            pic=('<p><img src="'+html.escape(item["image"],quote=True)+'" alt="'+attr+'" loading="lazy" width="120" height="120" style="display:block;margin:0 auto;width:120px;height:120px;max-width:100%;object-fit:contain;" /></p>' if item["image"] else "")
+            parts.append('<article class="xfit-product-card" id="xfit-apparel-offer-'+str(n)+'" style="display:flex;flex-direction:column;min-width:0;box-sizing:border-box;border:1px solid #b9d1c8;border-radius:12px;padding:12px;margin:0;background:#fff;color:#172d26;overflow-wrap:anywhere;">'
+                '<h3 style="font-size:1.05rem;line-height:1.35;margin:0 0 8px;color:#172d26;">'+title+'</h3>'+pic+
                 '<p><strong>Velikost v názvu: '+html.escape(item["size"])+'</strong> · cena této varianty: '+money(item["price"])+' (bez dopravy a poplatků).</p>'
                 '<p>'+delivery_note(item)+'</p>'
                 '<p><small>Partnerský odkaz · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
-                '<p><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit variantu a cenu: '+attr+' (nová karta)" style="display:inline-block;min-height:44px;box-sizing:border-box;padding:12px 16px;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit variantu a cenu</a></p></article>')
+                '<p style="margin:auto 0 0;padding-top:8px;"><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit variantu a cenu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit variantu a cenu</a></p></article>')
+        parts.append('</div>')
     parts += [
         '<h2>Co ověřit před objednáním</h2>',
         '<ol><li>Vyberte svoji velikost podle tabulky výrobce, ne pouze podle písmene na štítku.</li><li>Ověřte cenu a dostupnost zvolené barvy a velikosti přímo u prodejce. Uvedená cena se může týkat jiné varianty, než potřebujete.</li><li>Zkontrolujte složení materiálu, údržbu a podmínky vrácení; započítejte dopravu.</li><li>Pokud chybí rozměry, vyžádejte si je nebo objednávku odložte.</li></ol>',

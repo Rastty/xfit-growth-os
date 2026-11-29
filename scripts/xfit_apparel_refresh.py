@@ -19,7 +19,7 @@ TITLE = "Fitness oblečení: nabídky triček, mikin a legín podle velikosti"
 SNAPSHOT = Path("reports/backups/xfit-apparel-before-refresh.json")
 RETRIEVAL = re.compile(r'<p class="xfit-feed-retrieval"><small>[^<]*(?:<strong>[^<]+</strong>)[^<]*</small></p>')
 END = "<h2>Co ověřit před objednáním</h2>"
-NAV = re.compile(r'<nav aria-label="Výběr oblečení">.*?</nav>', re.S)
+NAV = re.compile(r'<nav aria-label="Výběr oblečení"(?: style="[^"]*")?>.*?</nav>', re.S)
 HEADING = re.compile(r'<h2 id="xfit-apparel-(?:shirt|hoodie|leggings|bra|top|women-shirt|women-shorts|men-shorts|joggers)">[^<]+</h2>')
 MAX_BYTES = 400000
 EDITORIAL = Path("content/revisions/apparel-fit-buying-guide.html")

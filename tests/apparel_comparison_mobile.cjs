@@ -16,13 +16,34 @@ async function main() {
     const sizeLinks = await page.locator(sizeSelector).evaluateAll(els=>els.map(a=>a.href));
     assert.ok(sizeLinks.length>=3 && sizeLinks.length<=117);
     const groupIds = await page.locator('h2[id^="xfit-apparel-"]').evaluateAll(els=>els.map(e=>e.id));
+    const navSelector='nav[aria-label="Výběr oblečení"]';
+    const categorySelector=navSelector+' a[data-xfit-apparel-category]';
+    const expectedNav=await page.locator(categorySelector).evaluateAll(els=>els.map(a=>[a.getAttribute('href'),a.querySelector('[data-xfit-category-price]').textContent,a.querySelector('[data-xfit-category-sizes]').textContent]));
+    assert.equal(expectedNav.length,groupIds.length);
     const expectedBra = await page.locator('#xfit-apparel-bra').count();
     const expectedTop = await page.locator('#xfit-apparel-top').count();
     if(phase === 'live'){
+      await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
       await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
     assert.deepEqual(await page.locator('h2[id^="xfit-apparel-"]').evaluateAll(els=>els.map(e=>e.id)),groupIds);
+    const nav=page.locator(navSelector);
+    assert.equal(await nav.count(),1);
+    assert.equal(await nav.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+    assert.deepEqual(await page.locator(categorySelector).evaluateAll(els=>els.map(a=>[a.getAttribute('href'),a.querySelector('[data-xfit-category-price]').textContent,a.querySelector('[data-xfit-category-sizes]').textContent])),expectedNav);
+    for(const choice of await page.locator(categorySelector).all()){
+      const href=await choice.getAttribute('href');
+      assert.ok(groupIds.includes(href.slice(1)));
+      assert.equal(await page.locator(href).count(),1);
+      assert.equal(await choice.getAttribute('data-google-vignette'),'false');
+      const box=await choice.boundingBox();
+      assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376,'category geometry');
+      const kind=href.slice('#xfit-apparel-'.length);
+      const sizes=await page.locator('#xfit-size-picker-'+kind+' li[data-xfit-size]').evaluateAll(els=>els.map(e=>e.dataset.xfitSize));
+      const sizeText=await choice.locator('[data-xfit-category-sizes]').textContent();
+      assert.equal(sizeText,'Velikosti: '+sizes.join(', '));
+    }
     assert.equal(await page.locator('#xfit-apparel-bra').count(),expectedBra);
     assert.equal(await page.locator('#xfit-apparel-top').count(),expectedTop);
     if(expectedBra){assert.equal(await page.locator('a[href="https://xfit.cz/jak-na-vyber-podprsenky/"]').count(),1);}
