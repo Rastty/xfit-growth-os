@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 from scripts.xfit_porridge_comparison import build_document
 from scripts.xfit_porridge_refresh import splice, segments
 from scripts.wp_publish import MARKER, PublishError
@@ -12,10 +13,10 @@ class PorridgeRefreshTests(unittest.TestCase):
         rice=row(1,"Instantní rýžová kaše 1 kg",160)
         oat=row(2,"Ovesné vločky 500 g",70)
         corn=row(3,"Instantní kukuřičná kaše 500 g",120)
-        old=MARKER+"\n"+build_document(catalog(rice,oat),BASE,SAMPLE)["content"]
+        old=MARKER+"\n"+build_document(dict(catalog(rice,oat),fetched_at_utc=datetime.now(timezone.utc).isoformat()),BASE,SAMPLE)["content"]
         extra="<p>Ruční redakční doplnění zůstane beze změny.</p>"
         old=old.replace("<h2>Jak vzniká srovnání</h2>",extra+"<h2>Jak vzniká srovnání</h2>")
-        new=build_document(catalog(rice,corn),BASE,SAMPLE)["content"]
+        new=build_document(dict(catalog(rice,corn),fetched_at_utc=datetime.now(timezone.utc).isoformat()),BASE,SAMPLE)["content"]
         result=splice(old,new)
         self.assertIn(extra,result)
         self.assertNotIn('id="xfit-porridge-oat"',result)
