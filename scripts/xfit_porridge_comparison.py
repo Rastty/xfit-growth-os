@@ -162,7 +162,7 @@ def group_overview(rows, kind, start):
     return (
         '<section id="xfit-porridge-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 g. Model 30 × 50 g ukazuje cenu spotřebované směsi, nikoli cenu nákupu celých balení. Ceny bez dopravy a poplatků.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">30 × 50 g: cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
