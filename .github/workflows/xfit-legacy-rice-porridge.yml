@@ -1,0 +1,76 @@
+name: XFIT Legacy Rice Porridge Guide
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-legacy-rice-porridge.yml'
+      - 'scripts/xfit_legacy_rice_porridge.py'
+      - 'content/revisions/legacy-rice-porridge.html'
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate existing release safeguards
+        run: python -m unittest discover -s tests -v
+      - name: Capture reviewed exact existing article and destination
+        run: python -m scripts.xfit_legacy_rice_porridge snapshot
+      - name: Immutable original
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-rice-porridge-original
+          path: reports/backups/xfit-legacy-rice-porridge-original.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Publish reviewed revision and verify exact live body
+        run: python -m scripts.xfit_legacy_rice_porridge apply
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify live mobile guide and exact internal target
+        run: |
+          node - <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{const browser=await chromium.launch({headless:true});try{
+            const page=await browser.newPage({viewport:{width:375,height:812}});
+            await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
+            await page.goto('https://xfit.cz/budujte-svaly-s-fitness-ryzovou-kasi-jednoduchy-recept/',{waitUntil:'domcontentloaded',timeout:45000});
+            const guide=page.locator('#xfit-rice-porridge-v1');
+            await guide.waitFor({state:'visible',timeout:15000});
+            assert.equal(await guide.count(),1);
+            assert.ok(await guide.locator('h2').count()>=6);
+            assert.equal(await guide.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+            for (const url of ['https://xfit.cz/xfit-os-syrovatkovy-protein-porovnani/','https://xfit.cz/xfit-os-rostlinne-proteiny-porovnani/','https://xfit.cz/xfit-os-arasidova-a-orechova-masla/','https://xfit.cz/xfit-os-snidane-instantni-kase-porovnani/','https://xfit.cz/xfit-os-orechy-a-seminka-porovnani/']) {
+              const link=guide.locator('a[href="'+url+'"]');
+              assert.equal(await link.count(),1);
+              assert.ok(await link.isVisible());
+            }
+            for(const id of ['xfit-rice-classic','xfit-rice-instant','xfit-rice-plant','xfit-rice-budget']){
+              const a=guide.locator('a[href="#'+id+'"]');
+              const b=await a.boundingBox();
+              assert.ok(b&&b.height>=44&&b.x>=-1&&b.x+b.width<=376);
+              assert.equal(await guide.locator('#'+id).count(),1);
+            }
+            console.log('LEGACY_RICE_PORRIDGE_MOBILE_LIVE_VERIFIED');
+          }finally{await browser.close()}})().catch(e=>{console.error(e.name);process.exitCode=2});
+          JS
