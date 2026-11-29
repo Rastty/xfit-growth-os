@@ -1,11 +1,7 @@
 name: XFIT Cooking Oil Comparison First Live Release
-# New owned URL only.
+# Initial publication complete: WP #26353. Manual new-only check only.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-cooking-oil-comparison-first-live.yml'
 permissions:
   contents: read
 concurrency:
