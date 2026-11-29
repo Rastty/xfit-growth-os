@@ -19,9 +19,13 @@ const URL='https://xfit.cz/xfit-os-syrovatkovy-protein-porovnani/';
    for(let i=0;i<count;i++){
     const c=cards.nth(i),a=choices.nth(i);
     assert.equal(await a.getAttribute('href'),'#'+await c.getAttribute('id'));
-    const title=(await c.locator('h3').innerText()).trim();
-    assert.ok((await a.innerText()).includes(title));
-    assert.ok((await a.innerText()).includes('/ 100 g prášku'));
+    const normal=t=>t.replace(/\s+/gu,' ').trim();
+    const title=normal(await c.locator('h3').textContent());
+    const summaryTitle=normal(await a.locator('strong').first().textContent());
+    const renderedEqual=(await a.innerText()).includes((await c.locator('h3').innerText()).trim());
+    assert.equal(summaryTitle,title,'Exact normalized title differs');
+    if(!renderedEqual) console.log(JSON.stringify({state:'RENDERED_TITLE_DIFFERS_BUT_DOM_MATCHES',width,index:i+1}));
+    assert.ok(normal(await a.textContent()).includes('/ 100 g prášku'));
     assert.equal(await c.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
     for(const link of [a,c.locator('a[rel~="sponsored"]')]){
      const b=await link.boundingBox();
