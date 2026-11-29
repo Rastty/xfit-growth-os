@@ -45,6 +45,13 @@ async function main() {
       assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376,'category navigation geometry');
       assert.equal(await page.locator(expectedNav[i]).count(),1,'category destination exists');
     }
+    const ballGuide=page.locator('a[href="https://xfit.cz/5-nejlepsich-pilates-cviceni-na-mici-pro-posileni-zad/"]');
+    assert.equal(await ballGuide.count(),expectedOptional.includes('xfit-gear-ball')?1:0);
+    if(expectedOptional.includes('xfit-gear-ball')){
+      assert.equal(await page.locator('#xfit-gear-ball + p').locator('a[href="https://xfit.cz/5-nejlepsich-pilates-cviceni-na-mici-pro-posileni-zad/"]').count(),1);
+      const b=await ballGuide.boundingBox();
+      assert.ok(b&&b.height>=44&&b.x>=-1&&b.x+b.width<=376,'ball guide geometry');
+    }
     const cards = page.locator('article.xfit-product-card[id^="xfit-gear-offer-"]');
     assert.equal(await cards.count(),links.length);
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
