@@ -93,5 +93,17 @@ class EquipmentTests(unittest.TestCase):
         self.assertIn("0 Kč",b)
         self.assertIn("ne cena akčního setu",b)
 
+    def test_grouped_navigation_and_exact_price_delta(self):
+        category = "Pásky, trhačky, rukavice, bandáže"
+        rows = catalog(item(1, "Yoga Mat", 499), item(2, "Resistance Band", 549),
+                       item(3, "Trhačky Warrior", 99, category=category),
+                       item(4, "Figure 8 trhačky Warrior", 179, category=category))
+        body=build_document(rows,BASE,SAMPLE)["content"]
+        self.assertIn('role="group" aria-label="Silový trénink a úchop"',body)
+        self.assertIn('data-xfit-gear-overview="strap"',body)
+        self.assertIn('data-xfit-compare-delta style="display:block;font-size:.88em;">O 80,00 Kč více',body)
+        self.assertNotIn('data-xfit-gear-overview="mat"',body)
+        self.assertIn('href="#xfit-gear-offer-4"',body)
+
 if __name__ == "__main__":
     unittest.main()
