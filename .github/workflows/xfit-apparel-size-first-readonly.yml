@@ -1,0 +1,28 @@
+name: XFIT Apparel Size-first Read-only Browser Recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-apparel-size-first-readonly.yml'
+      - 'tests/apparel_size_first_readonly.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node tests/apparel_size_first_readonly.cjs
