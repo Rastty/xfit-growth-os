@@ -53,7 +53,7 @@ jobs:
             const page=await browser.newPage({viewport:{width:375,height:812}});
             await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
             await page.goto('https://xfit.cz/fitness-livance-zdrava-a-chutna-volba-pro-snidani/',{waitUntil:'domcontentloaded',timeout:45000});
-            const guide=page.locator('#xfit-savoury-guide-v1');
+            const guide=page.locator('#xfit-pancake-guide-v1');
             await guide.waitFor({state:'visible',timeout:15000});
             const p=guide.locator('p[data-xfit-handoff="xfit-savoury-breakfast-3984-20261129"]');
             assert.equal(await p.count(),1);
@@ -63,7 +63,7 @@ jobs:
             assert.ok(await a.isVisible());
             assert.equal(await p.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
             await page.goto(target,{waitUntil:'domcontentloaded',timeout:45000});
-            assert.equal(await page.locator('#xfit-pancake-guide-v1').count(),1);
+            assert.equal(await page.locator('#xfit-savoury-guide-v1').count(),1);
             assert.equal(await page.locator('#xfit-savoury-spinach').count(),1);
             console.log('SAVOURY_BREAKFAST_HANDOFF_MOBILE_VERIFIED');
           }finally{await browser.close()}})().catch(e=>{console.error(e.name+': '+String(e.message||'').slice(0,160));process.exitCode=2});
