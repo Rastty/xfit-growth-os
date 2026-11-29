@@ -115,6 +115,33 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+def category_nav(groups):
+    """Show price minima only for the offers visitors can actually see."""
+    tiles = []
+    for kind, heading in GROUPS.items():
+        rows = groups[kind][:3]
+        if not rows:
+            continue
+        pack = min(row["price"] for row in rows)
+        portion = min((row["price"] * 50 / row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for row in rows)
+        unit = min(row["unit_price"] for row in rows)
+        count = len(rows)
+        count_label = "1 nabídka" if count == 1 else str(count) + " nabídky"
+        tiles.append(
+            '<a data-xfit-porridge-kind="' + kind + '" data-google-vignette="false" href="#xfit-porridge-compare-' + kind + '" '
+            'style="display:block;box-sizing:border-box;min-width:0;min-height:132px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.45;">'
+            '<strong style="display:block;color:#115e59;">' + heading + '</strong>'
+            '<span style="display:block;margin:4px 0;font-size:.9em;">Balení od <strong data-xfit-pack-min="true">' + money(pack) + '</strong></span>'
+            '<span style="display:block;font-size:.9em;">100 g od <strong data-xfit-unit-min="true">' + money(unit) + '</strong></span>'
+            '<span style="display:block;color:#115e59;">50 g od <strong data-xfit-portion-min="true">' + money(portion) + '</strong></span>'
+            '<span style="display:block;margin-top:6px;font-size:.85em;">' + count_label + ' <span aria-hidden="true">→</span></span></a>'
+        )
+    return ('<nav id="xfit-porridge-nav" aria-label="Druhy kaší" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+            '<p style="margin:0 0 8px;"><strong>Vyberte surovinu a porovnejte rozpočet na snídani</strong></p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div>'
+            '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 50 g suché směsi bez mléka, ovoce a dopravy. Skutečný sklad není potvrzen. Máte-li doma vhodné vločky, nic dalšího kupovat nemusíte.</p></nav>')
+
+
 def group_overview(rows, kind, start):
     """Compare exactly the selected packages; distinguish upfront and unit price."""
     minimum = min(row["price"] for row in rows)
@@ -129,12 +156,13 @@ def group_overview(rows, kind, start):
             '<span data-xfit-compare-pack style="display:block;margin:4px 0;font-size:.9em;">' + str(row["mass"]) + ' g · ' + money(row["price"]) + ' za balení' + badge + '</span>'
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">50 g: '+money((row["price"]*50/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
+            '<span data-xfit-compare-month style="display:block;font-size:.85em;">30 × 50 g: '+money((row["price"]*1500/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (spotřebované množství)</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
     return (
-        '<section id="xfit-porridge-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-porridge-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 g. Ceny bez dopravy a poplatků.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">30 × 50 g: cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
@@ -147,7 +175,7 @@ def build_document(catalog, base, sample):
         '<p><strong>Jak vybrat instantní snídaňovou kaši?</strong> Nejdříve zvolte surovinu a zkontrolujte etiketu, pak porovnejte cenu suchého balení a modelové 50g porce. Pokud už máte doma vločky nebo jinou vhodnou obilovinu, nemusíte kupovat hotovou směs.</p>',
         catalog_retrieval_notice(catalog),
         '<p><strong>Rozsah:</strong> katalog jednoho prodejce NaMaximum.cz; ceny bez dopravy a poplatků. Skupiny určujeme podle názvu, nikoli laboratorní analýzy. Označení proteinová, rýžová nebo ovesná samo nepotvrzuje podíl suroviny, množství bílkovin, cukrů, vlákniny ani nepřítomnost alergenů.</p>',
-        '<nav id="xfit-porridge-nav" aria-label="Druhy kaší" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0;">'+''.join('<a data-google-vignette="false" href="#xfit-porridge-'+kind+'" style="display:block;box-sizing:border-box;min-height:44px;padding:12px;border:1px solid #b9d1c8;border-radius:8px;color:#115e59;background:#f4f9f6;text-decoration:none;"><strong>'+heading+'</strong><span style="display:block">Od '+money(min(row["price"] for row in groups[kind][:3]))+' za balení</span></a>' for kind,heading in GROUPS.items() if groups[kind])+'</nav>',
+        category_nav(groups),
         '<h2>Jak rozhodnout mezi malým a velkým balením</h2>',
         '<p>Modelově: 500 g za 100 Kč vychází na 20 Kč za 100 g a 10 Kč za 50 g. Kilogram za 160 Kč vychází na 16 Kč za 100 g a 8 Kč za 50 g. Menší balení může být lepší pro vyzkoušení chuti, větší jen pokud ho spotřebujete. Nejde o ceny aktuálních produktů. Modelových 50 g není univerzální doporučená porce.</p>',
     ]

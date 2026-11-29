@@ -24,3 +24,14 @@ class PorridgeTests(unittest.TestCase):
         self.assertNotIn("2 x 500 g",doc["content"])
         with self.assertRaises(PublishError):
             build_document(catalog(a,bad),BASE,SAMPLE)
+
+    def test_nav_and_monthly_cost_match_visible_offers(self):
+        a=item(1,"Instantní rýžová kaše 1 kg",160,category="Snídaňové kaše")
+        b=item(2,"Instantní rýžová kaše 500 g",100,category="Snídaňové kaše")
+        body=build_document(catalog(a,b),BASE,SAMPLE)["content"]
+        self.assertIn('data-xfit-pack-min="true">100,00 Kč',body)
+        self.assertIn('data-xfit-unit-min="true">16,00 Kč',body)
+        self.assertIn('data-xfit-portion-min="true">8,00 Kč',body)
+        self.assertIn('30 × 50 g: 240,00 Kč',body)
+        self.assertIn('href="#xfit-porridge-compare-rice"',body)
+        self.assertNotIn('data-xfit-porridge-kind="oat"',body)
