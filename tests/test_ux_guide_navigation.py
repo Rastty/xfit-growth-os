@@ -127,6 +127,21 @@ class GuideNavigationTests(unittest.TestCase):
                     self.assertIn("může získat provizi", description)
                     self.assertLessEqual(len(description), 110)
                 self.assertEqual(body.count("Zpět k výběru podle rozpočtu</a>"), 2)
+                # Reconciled from PR #445: unit winner is not the pack winner.
+                unit_card, pack_card = [
+                    body.split(f'id="xfit-offer-{i}"', 1)[1].split("</article>", 1)[0]
+                    for i in (1, 2)
+                ]
+                self.assertIn("Nejnižší jednotková cena ve výběru", unit_card)
+                self.assertNotIn("Nejnižší cena balení ve výběru", unit_card)
+                self.assertIn("Nejnižší cena balení ve výběru", pack_card)
+                self.assertNotIn("Nejnižší jednotková cena ve výběru", pack_card)
+                kind = "creatine" if build is creatine_document else "whey"
+                tile1 = body.split(f'data-xfit-{kind}-compare="1"', 1)[1].split("</a>", 1)[0]
+                tile2 = body.split(f'data-xfit-{kind}-compare="2"', 1)[1].split("</a>", 1)[0]
+                self.assertNotIn('data-xfit-lowest-pack="true"', tile1)
+                self.assertIn('data-xfit-lowest-pack="true"', tile2)
+                self.assertIn('data-google-vignette="false"', tile2)
 
 
     def test_six_realistic_cards_pass_unchanged_editorial_duplicate_gate(self):
