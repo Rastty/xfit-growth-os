@@ -34,14 +34,14 @@ def segments(body):
         raise PublishError("Porridge block missing")
     dates, navs, headings = list(RETRIEVAL.finditer(body)), list(NAV.finditer(body)), list(HEADING.finditer(body))
     if len(dates)!=1 or len(navs)!=1 or not headings:
-        raise PublishError("Ambiguous nut butter boundaries")
+        raise PublishError("Ambiguous porridge boundaries")
     begin,end=headings[0].start(),body.index(END)
     if not dates[0].end()<navs[0].start()<navs[0].end()<begin<end or any(h.start()>=end for h in headings):
-        raise PublishError("Invalid nut butter block order")
+        raise PublishError("Invalid porridge block order")
     block=body[begin:end]
     count=block.count('class="xfit-product-card"')
     if not 2<=count<=21 or block.count('rel="sponsored nofollow noopener noreferrer"')!=count:
-        raise PublishError("Unexpected nut butter card count")
+        raise PublishError("Unexpected porridge card count")
     return dates[0].span(),navs[0].span(),(begin,end)
 
 
