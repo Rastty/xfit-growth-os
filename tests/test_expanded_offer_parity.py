@@ -38,6 +38,22 @@ class ExpandedParityTests(unittest.TestCase):
         for sensitive in ("Sójový protein", "variant=", "DEMO", "249", "namaximum.cz/p/"):
             self.assertNotIn(sensitive, json.dumps(result, ensure_ascii=False))
 
+    def test_seven_equipment_cards_are_compared_without_old_six_card_cap(self):
+        rows, pages = fixture()
+        category = "Pásky, trhačky, rukavice, bandáže"
+        rows += [
+            gear_item(41, "Dámské fitness rukavice Pink – Muscle Aggressive S", 269, category=category),
+            gear_item(42, "Kožený Fitness Opasek Warrior M", 449, category=category),
+            gear_item(43, "Powerlifterský opasek Warrior L", 499, category=category),
+            gear_item(44, "Trhačky Warrior", 99, category=category),
+            gear_item(45, "Figure 8 trhačky Warrior", 179, category=category),
+        ]
+        gear = gear_doc(catalog(*rows), BASE, SAMPLE)["content"]
+        pages[GEAR] = (gear, gear)
+        result = inspect_expanded(rows, pages, BASE, SAMPLE)
+        self.assertEqual(result["pages"][1]["exact_current_feed_match"], 7)
+        self.assertEqual(result["wordpress_writes"], 0)
+
     def test_feed_change_absence_and_duplicate_are_review_not_stock_claim(self):
         rows, pages = fixture()
         rows[0]["price_czk"] = 259
