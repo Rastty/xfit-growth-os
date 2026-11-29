@@ -55,6 +55,9 @@ class EquipmentTests(unittest.TestCase):
         doc = build_document(rows, BASE, SAMPLE)
         self.assertEqual(check_document(doc)["product_cards"], 4)
         self.assertIn('id="xfit-gear-ball"', doc["content"])
+        target = 'https://xfit.cz/5-nejlepsich-pilates-cviceni-na-mici-pro-posileni-zad/'
+        self.assertEqual(doc["content"].count('href="'+target+'"'), 1)
+        self.assertNotIn(target, build_document(catalog(item(1,"Yoga Mat"),item(2,"Resistance Band")),BASE,SAMPLE)["content"])
         self.assertIn('id="xfit-gear-massage"', doc["content"])
         self.assertIn("1\u00a0048,00 Kč", doc["content"])
         self.assertNotIn("Pumpa na", doc["content"])
