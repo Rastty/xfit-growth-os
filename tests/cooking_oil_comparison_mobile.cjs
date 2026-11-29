@@ -12,7 +12,9 @@ async function main() {
     await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+doc.content+'</body></html>');
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.ok(links.length >= 2 && links.length <= 15);
+    const expectedNav=await page.locator('#xfit-oil-nav [data-xfit-oil-kind]').allTextContents();
     if(phase === 'live'){
+      await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
       await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
@@ -30,6 +32,20 @@ async function main() {
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
     const overviews = page.locator('section[id^="xfit-oil-compare-"]');
     assert.ok(await overviews.count()>=1 && await overviews.count()<=5);
+    const tiles=nav.locator('[data-xfit-oil-kind]');
+    const clean=t=>t.replace(/\s+/gu,' ').trim();
+    assert.deepEqual((await tiles.allTextContents()).map(clean),expectedNav.map(clean));
+    assert.equal(await tiles.count(),await overviews.count());
+    const moneyValue=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
+    for(const tile of await tiles.all()){
+      const target=page.locator(await tile.getAttribute('href'));
+      const packs=(await target.locator('[data-xfit-compare-pack]').allTextContents()).map(t=>moneyValue(t.split('·')[1].split('za balení')[0]));
+      const units=(await target.locator('[data-xfit-compare-unit]').allTextContents()).map(t=>moneyValue(t.split('/')[0]));
+      const portions=(await target.locator('[data-xfit-compare-portion]').allTextContents()).map(t=>moneyValue(t.split(':')[1]));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-pack-min]').textContent()),Math.min(...packs));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-unit-min]').textContent()),Math.min(...units));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-portion-min]').textContent()),Math.min(...portions));
+    }
     const choices=overviews.locator('a[data-xfit-oil-compare]');
     assert.equal(await choices.count(),links.length);
     const normal=t=>t.replace(/\s+/gu,' ').trim();
@@ -46,6 +62,10 @@ async function main() {
       assert.equal(normal(await choice.locator('[data-xfit-compare-unit]').textContent()),unit+' / 100 ml obsahu');
       const portion=normal(await choice.locator('[data-xfit-compare-portion]').textContent());
       assert.ok(normal(await c.locator('p').filter({hasText:'Modelové použití 5 ml:'}).textContent()).includes('Modelové použití '+portion));
+      const rawPack=normal(await choice.locator('[data-xfit-compare-pack]').textContent());
+      const volume=Number(rawPack.split('ml')[0].replace(/\s/g,''));
+      const batch=moneyValue((await choice.locator('[data-xfit-compare-batch]').textContent()).split(':')[1]);
+      assert.ok(Math.abs(batch-moneyValue(pack)*150/volume)<0.011);
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -57,7 +77,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/cooking_oil-'+phase+'.png'});
-    console.log(JSON.stringify({state:'COOKING_OIL_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'COOKING_OIL_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,batch_cost_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('COOKING_OIL_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').split('\n')[0].slice(0,120));process.exitCode=2;});

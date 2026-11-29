@@ -121,6 +121,34 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+def category_nav(groups):
+    """Visible offer minima only; volume is a label claim, not a measured spray."""
+    tiles = []
+    for kind, heading in GROUPS.items():
+        rows = groups[kind][:3]
+        if not rows:
+            continue
+        pack = min(row["price"] for row in rows)
+        unit = min(row["unit_price"] for row in rows)
+        portion = min((row["price"] * 5 / row["volume"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for row in rows)
+        count = len(rows)
+        count_label = "1 nabídka" if count == 1 else str(count) + " nabídky"
+        tiles.append(
+            '<a data-xfit-oil-kind="' + kind + '" data-google-vignette="false" href="#xfit-oil-compare-' + kind + '" '
+            'style="display:block;box-sizing:border-box;min-width:0;min-height:120px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+            '<strong style="display:block;color:#115e59;">' + heading + '</strong>'
+            '<span style="display:block;margin:4px 0;font-size:.88em;">Balení od <strong data-xfit-pack-min="true">' + money(pack) + '</strong></span>'
+            '<span style="display:block;font-size:.9em;">100 ml od <strong data-xfit-unit-min="true">' + money(unit) + '</strong></span>'
+            '<span style="display:block;color:#115e59;">5 ml od <strong data-xfit-portion-min="true">' + money(portion) + '</strong></span>'
+            '<span style="display:block;margin-top:6px;font-size:.85em;">' + count_label + ' <span aria-hidden="true">→</span></span></a>'
+        )
+    return ('<nav id="xfit-oil-nav" aria-label="Druhy olejů ve spreji" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+            '<p style="margin:0 0 8px;"><strong>Vyberte druh oleje a porovnejte náklady</strong></p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div>'
+            '<p style="margin:10px 0 0;font-size:.9em;">Minima jsou ze zobrazených variant a nemusí patřit stejnému výrobku. Model 5 ml není množství jednoho stisku. Ceny z jednoho obchodu bez dopravy; skutečný sklad není potvrzen.</p>'
+            '<p style="margin:10px 0 0;"><strong>Alternativa bez nákupu:</strong> běžný olej z domácnosti a štětec na chladné nádobí. Pro srovnání použijte cenu stejného objemu.</p></nav>')
+
+
 def group_overview(rows, kind, start):
     """Compare exactly the selected packages; distinguish upfront and unit price."""
     minimum = min(row["price"] for row in rows)
@@ -135,12 +163,13 @@ def group_overview(rows, kind, start):
             '<span data-xfit-compare-pack style="display:block;margin:4px 0;font-size:.9em;">' + str(row["volume"]) + ' ml · ' + money(row["price"]) + ' za balení' + badge + '</span>'
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 ml obsahu</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">5 ml: '+money((row["price"]*5/row["volume"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
+            '<span data-xfit-compare-batch style="display:block;font-size:.85em;">150 ml: '+money((row["price"]*150/row["volume"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (modelová spotřeba)</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
     return (
-        '<section id="xfit-oil-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-oil-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 ml</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 ml. Ceny bez dopravy a poplatků.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">150 ml = 30 × 5 ml; cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
@@ -153,7 +182,7 @@ def build_document(catalog, base, sample):
         '<p><strong>Olej ve spreji vybírejte podle druhu oleje, použití a čistého objemu.</strong> Sprej může usnadnit rovnoměrné nanášení, ale nezaručuje nižší spotřebu. Pokud vám stačí obyčejný olej a lžička nebo štětec, nový výrobek nepotřebujete. Níže porovnáváme ceny balení, 100 ml a modelového použití 5 ml.</p>',
         catalog_retrieval_notice(catalog),
         '<p><strong>Rozsah:</strong> katalog jednoho prodejce NaMaximum.cz; ceny bez dopravy a poplatků. Skupiny určujeme podle názvu, nikoli laboratorní analýzy. Ochucené a neochucené varianty se mohou lišit; ověřte přesné složení a čistý objem oleje na etiketě. 5 ml je pouze model pro výpočet ceny, nikoli doporučená dávka nebo naměřené množství jednoho stisku.</p>',
-        '<nav id="xfit-oil-nav" aria-label="Druhy olejů ve spreji" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin:12px 0;">'+''.join('<a data-google-vignette="false" href="#xfit-oil-'+kind+'" style="display:block;box-sizing:border-box;min-height:44px;padding:12px;border:1px solid #b9d1c8;border-radius:8px;color:#115e59;background:#f4f9f6;text-decoration:none;"><strong>'+heading+'</strong><span style="display:block">Od '+money(min(row["price"] for row in groups[kind][:3]))+' za balení</span></a>' for kind,heading in GROUPS.items() if groups[kind])+'</nav>',
+        category_nav(groups),
         '<h2>Jak rozhodnout mezi malým a velkým balením</h2>',
         '<p>Modelově: 200 ml za 120 Kč znamená 60 Kč za 100 ml a 3 Kč za 5 ml. Balení 400 ml za 180 Kč vychází na 45 Kč za 100 ml a 2,25 Kč za 5 ml. Vyšší cena balení tak nemusí znamenat dražší použití. Příklady nejsou cenami aktuálních nabídek a předpokládají stejný čistý objem jedlého obsahu.</p>',
     ]
@@ -177,7 +206,7 @@ def build_document(catalog, base, sample):
                 '<p>'+delivery_note(item)+'</p>'
                 '<p><small>Partnerský odkaz · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
                 '<p style="margin:auto 0 0;padding-top:8px;"><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit cenu a etiketu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit cenu a etiketu</a></p></article>')
-        parts.append('</div><p><a data-google-vignette="false" href="#xfit-oil-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a></p>')
+        parts.append('</div><p><a data-google-vignette="false" href="#xfit-oil-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a> · <a data-google-vignette="false" href="#xfit-oil-nav" style="display:inline-block;padding:12px 0;">Vybrat jiný druh</a></p>')
     parts += [
         '<h2>Co zkontrolovat na etiketě před nákupem</h2>',
         '<ul><li>Ověřte čistý objem potraviny, nikoli jen velikost nádoby. Pokud je deklarována pouze hmotnost v gramech, neporovnávejte ji s mililitry bez doložené hustoty. Na kartách používáme objem z názvu katalogu, který je potřeba potvrdit na etiketě.</li><li>Zkontrolujte úplné složení, případné směsi olejů, aromata, emulgátory a alergeny. Název spreje neznamená automaticky čistý olej ani nepřítomnost alergenů.</li><li>Ověřte, zda výrobce uvádí použití za studena nebo pro tepelnou úpravu. Dodržujte návod k použití, skladování a bezpečnostní varování konkrétní nádoby.</li><li>Započítejte dopravu, skutečnou spotřebu a zbytky v obalu. Neodvozujte počet dávek z ceny nebo objemu, jestliže výrobce neuvádí množství na stisk.</li></ul>',
