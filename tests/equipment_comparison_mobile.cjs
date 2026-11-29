@@ -23,6 +23,7 @@ async function main() {
     }
     const nav=page.locator('#xfit-equipment-nav-v2');
     const expectedChoiceTexts=await nav.locator('[data-xfit-gear-choice]').allTextContents();
+    const expectedCompare=await page.locator('[data-xfit-gear-compare]').allTextContents();
     const expectedNav=['#xfit-gear-mat','#xfit-gear-band',...expectedOptional.map(id=>'#'+id),'#xfit-gear-budget-v1'];
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
@@ -33,6 +34,12 @@ async function main() {
     assert.equal(await nav.count(),1);
     assert.deepEqual((await nav.locator('[data-xfit-gear-choice]').allTextContents()).map(norm),expectedChoiceTexts.map(norm),'feed-bound category text');
     assert.equal(await nav.locator('[data-xfit-nav-price]').count(),expectedNav.length-1);
+    for(const choice of await nav.locator('[data-xfit-gear-choice]').all()){
+      const kind=await choice.getAttribute('data-xfit-gear-choice');
+      const label=['glove','belt','strap'].includes(kind)?'Silový trénink a úchop':'Domácí cvičení a volitelné pomůcky';
+      assert.equal(await choice.locator('xpath=ancestor::div[@role="group"]').getAttribute('aria-label'),label);
+      assert.equal(await choice.getAttribute('data-google-vignette'),'false');
+    }
     const grids=page.locator('[data-xfit-offer-grid]');
     assert.equal(await grids.count(),expectedNav.length-1);
     for(let i=0;i<await grids.count();i++){
@@ -56,6 +63,33 @@ async function main() {
     assert.equal(await cards.count(),links.length);
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
+    const comparisons=page.locator('[data-xfit-gear-compare]');
+    assert.deepEqual((await comparisons.allTextContents()).map(norm),expectedCompare.map(norm));
+    const moneyValue=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
+    for(const grid of await grids.all()){
+      const kind=await grid.getAttribute('data-xfit-offer-grid');
+      const offers=grid.locator('article.xfit-product-card');
+      const overview=page.locator('[data-xfit-gear-overview="'+kind+'"]');
+      const count=await offers.count();
+      assert.equal(await overview.count(),count>1?1:0);
+      if(count<2)continue;
+      assert.equal(await overview.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+      const tiles=overview.locator('[data-xfit-gear-compare]');
+      assert.equal(await tiles.count(),count);
+      const min=moneyValue(await offers.first().locator('p strong').first().textContent());
+      for(let i=0;i<count;i++){
+        const tile=tiles.nth(i), offer=offers.nth(i);
+        assert.equal(await tile.getAttribute('href'),'#'+await offer.getAttribute('id'));
+        assert.equal(norm(await tile.locator('[data-xfit-compare-title]').textContent()),norm(await offer.locator('h3').textContent()));
+        const price=moneyValue(await offer.locator('p strong').first().textContent());
+        assert.equal(moneyValue(await tile.locator('[data-xfit-compare-price]').textContent()),price);
+        const delta=norm(await tile.locator('[data-xfit-compare-delta]').textContent());
+        if(price===min)assert.equal(delta,'Nejnižší cena ve výběru');
+        else assert.ok(Math.abs(moneyValue(delta)-(price-min))<0.011);
+        const b=await tile.boundingBox();
+        assert.ok(b&&b.height>=44&&b.x>=-1&&b.x+b.width<=376);
+      }
+    }
     for(let i=0;i<links.length;i++){
       const c=cards.nth(i);
       const a=c.locator('a[rel~="sponsored"]');
@@ -112,7 +146,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/equipment-'+phase+'.png',timeout:15000,animations:'disabled'});
-    console.log(JSON.stringify({state:'EQUIPMENT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,budget_verified:true,navigation_verified:true,optional_groups:expectedOptional,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'EQUIPMENT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,budget_verified:true,navigation_verified:true,quick_compare_verified:true,compared_cards:expectedCompare.length,optional_groups:expectedOptional,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(err=>{console.error('EQUIPMENT_MOBILE_QA_FAILED: '+(err?.name==='AssertionError' ? (err.message||'').split('\n')[0].slice(0,120) : err?.name||'unknown'));process.exitCode=2;});

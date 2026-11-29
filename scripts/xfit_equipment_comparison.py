@@ -167,25 +167,30 @@ NAV_NEEDS = {
 
 
 def equipment_nav(groups):
-    links = []
+    links = {"home": [], "strength": []}
     for kind in GROUPS:
         if not groups.get(kind):
             continue
         count = min(len(groups[kind]), GROUP_LIMITS.get(kind, 3))
         count_text = "1 nabídka" if count == 1 else str(count) + " nabídky"
-        links.append(
-            '<a href="#xfit-gear-'+kind+'" data-xfit-gear-choice="'+kind+'" '
+        links["strength" if kind in ("glove", "belt", "strap") else "home"].append(
+            '<a href="#xfit-gear-'+kind+'" data-xfit-gear-choice="'+kind+'" data-google-vignette="false" '
             'style="display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:96px;box-sizing:border-box;padding:10px 12px;border:1px solid #b9d1c8;border-radius:10px;background:#ffffff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.35;">'
             '<span><strong style="display:block;color:#115e59;">'+NAV_LABELS[kind]+'</strong>'
             '<span style="display:block;font-size:.88em;color:#33453e;margin:3px 0 6px;">'+NAV_NEEDS[kind]+'</span></span>'
             '<span style="display:block;font-size:.92em;color:#172d26;"><strong data-xfit-nav-price="true">od '+money(groups[kind][0]["price"])+'</strong>'
             '<span style="display:block;font-size:.85em;color:#33453e;">'+count_text+' <span aria-hidden="true">→</span></span></span></a>'
         )
-    return ('<nav '+NAV_MARKER+' aria-label="Aktuální kategorie vybavení" style="box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+    sections = []
+    for key, label in (("home", "Domácí cvičení a volitelné pomůcky"), ("strength", "Silový trénink a úchop")):
+        if links[key]:
+            sections.append('<div role="group" aria-label="'+label+'"><p style="margin:10px 0 6px;"><strong>'+label+'</strong></p>'
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;max-width:100%;">'+''.join(links[key])+'</div></div>')
+    return ('<nav '+NAV_MARKER+' aria-label="Aktuální kategorie vybavení" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 4px;"><strong>Vyberte podle toho, co vám chybí</strong></p>'
             '<p style="font-size:.88em;color:#33453e;margin:0 0 10px;">Nejnižší katalogové ceny z jednoho obchodu, bez dopravy. Počet zobrazených nabídek, ne počet variant skladem.</p>'
-            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">'+''.join(links)+
-            '</div><p style="margin:10px 0 0;"><a href="#xfit-gear-budget-v1" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;border-radius:8px;background:#115e59;color:#ffffff;font-weight:700;text-decoration:none;line-height:1.4;">Porovnat rozpočet včetně 0 Kč <span aria-hidden="true">→</span></a></p></nav>')
+            ''.join(sections)+
+            '<p style="margin:10px 0 0;"><a href="#xfit-gear-budget-v1" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;border-radius:8px;background:#115e59;color:#ffffff;font-weight:700;text-decoration:none;line-height:1.4;">Porovnat rozpočet včetně 0 Kč <span aria-hidden="true">→</span></a></p></nav>')
 
 
 def budget_block(groups):
@@ -204,6 +209,28 @@ def budget_block(groups):
         '<p><a href="#xfit-gear-band" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 0"><strong>Jen odporová guma: '+money(band["price"])+'</strong> – přejít na nabídku</a></p>'
         '<p><strong>Podložka + guma: '+money(total)+'</strong> (součet nejnižších cen obou skupin, ne cena akčního setu).</p>'
         + optional + '<p><small>Ceny bez dopravy a poplatků, pouze z jednoho prodejce. Ověřte parametry a cenu konkrétní varianty v košíku. Pokud nejlevnější varianta nevyhovuje vašemu pohybu, není pro vás výhodná.</small></p></section>')
+
+
+def quick_compare(rows, kind, start):
+    """Only show distinct visible variants, without inferring sizes or quality."""
+    if len(rows) < 2:
+        return ""
+    tiles = []
+    minimum = rows[0]["price"]
+    for index, row in enumerate(rows, start):
+        delta = row["price"] - minimum
+        difference = "Nejnižší cena ve výběru" if not delta else "O " + money(delta) + " více"
+        tiles.append(
+            '<a data-xfit-gear-compare="'+str(index)+'" data-google-vignette="false" href="#xfit-gear-offer-'+str(index)+'" '
+            'style="display:block;box-sizing:border-box;min-width:0;min-height:100px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+            '<strong data-xfit-compare-title style="display:block;color:#115e59;">'+html.escape(row["title"])+'</strong>'
+            '<strong data-xfit-compare-price style="display:block;margin:6px 0;font-size:1.2em;color:#115e59;">'+money(row["price"])+'</strong>'
+            '<span data-xfit-compare-delta style="display:block;font-size:.88em;">'+difference+'</span>'
+            '<span style="display:block;margin-top:5px;font-size:.85em;">Detail nabídky <span aria-hidden="true">→</span></span></a>'
+        )
+    return ('<section data-xfit-gear-overview="'+kind+'" aria-label="Rychlé cenové porovnání" style="box-sizing:border-box;max-width:100%;padding:12px;margin:12px 0;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+            '<p style="margin:0 0 8px;"><strong>Porovnejte '+str(len(rows))+' nabídky</strong> – rozdíl v ceně bez dopravy, ne hodnocení kvality nebo velikosti.</p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">'+''.join(tiles)+'</div></section>')
 
 
 def build_document(catalog, base, sample):
@@ -232,8 +259,12 @@ def build_document(catalog, base, sample):
             '<h2 id="xfit-gear-' + kind + '">' + heading + ' – aktuální nabídky</h2>',
             '<p>' + caution + guide_link + '</p>',
         ]
+        selected = groups[kind][:GROUP_LIMITS.get(kind, 3)]
+        overview = quick_compare(selected, kind, n+1)
+        if overview:
+            parts.append(overview)
         parts.append('<div data-xfit-offer-grid="'+kind+'" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:100%;box-sizing:border-box;margin:12px 0 24px;">')
-        for item in groups[kind][:GROUP_LIMITS.get(kind, 3)]:
+        for item in selected:
             n += 1
             title = html.escape(item["title"])
             attr = html.escape(item["title"], quote=True)
@@ -242,7 +273,7 @@ def build_document(catalog, base, sample):
                    if item["image"] else "")
             parts.append(
                 '<article class="xfit-product-card" id="xfit-gear-offer-' + str(n) +
-                '" style="display:flex;flex-direction:column;min-width:0;box-sizing:border-box;border:1px solid #b9d1c8;border-radius:12px;padding:12px;margin:0;overflow-wrap:anywhere;background:#ffffff;color:#172d26;">'
+                '" style="display:flex;flex-direction:column;min-width:0;box-sizing:border-box;scroll-margin-top:100px;border:1px solid #b9d1c8;border-radius:12px;padding:12px;margin:0;overflow-wrap:anywhere;background:#ffffff;color:#172d26;">'
                 '<h3 style="font-size:1.05rem;line-height:1.35;margin:0 0 8px;color:#172d26;">' + title + '</h3>' + pic +
                 '<p style="margin:8px 0 4px;color:#115e59;"><strong style="font-size:1.35em;">Cena nabídky: ' + money(item["price"]) + '</strong><br><small style="color:#33453e;">Bez dopravy a poplatků.</small></p>'
                 '<p>' + delivery_note(item) + '</p>'
@@ -252,7 +283,7 @@ def build_document(catalog, base, sample):
                 ' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;text-decoration:none;line-height:1.4;'
                 'background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit variantu a cenu</a></p></article>'
             )
-        parts.append('</div>')
+        parts.append('</div><p><a data-google-vignette="false" href="#xfit-equipment-nav-v2" style="display:inline-block;min-height:44px;box-sizing:border-box;padding:12px 0;">Vybrat jinou pomůcku</a></p>')
     parts += [
         '<h2>Co zkontrolovat v obchodě před objednávkou</h2>',
         '<ol><li>Změřte místo, kde budete cvičit, a zvažte místo pro uložení vybavení.</li><li>U podložky zkontrolujte skutečné rozměry, materiál, stabilitu na konkrétním povrchu a pokyny pro údržbu.</li><li>U gumy zkontrolujte tvar, délku, materiál, deklarovaný rozsah odporu a povolený způsob uchycení. Neodvozujte odpor z barvy ani z ceny.</li><li>Ověřte přesný počet kusů v balení, konečnou cenu v košíku, dopravu a podmínky vrácení. Pokud prodejce důležité údaje neuvádí, výběr odložte.</li><li>Používejte vybavení pouze v souladu s návodem výrobce; poškozené součásti nepoužívejte.</li></ol>',
