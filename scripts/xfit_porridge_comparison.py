@@ -141,7 +141,7 @@ def group_overview(rows, kind, start):
 
 def build_document(catalog, base, sample):
     groups=shortlist(catalog,base,sample)
-    if sum(map(len,groups.values())) < 2:
+    if len({urlsplit(row['source_url']).path.rstrip('/') for rows in groups.values() for row in rows}) < 2:
         raise PublishError("Need two distinct eligible food families with exact mass")
     parts=[
         '<p><strong>Jak vybrat instantní snídaňovou kaši?</strong> Nejdříve zvolte surovinu a zkontrolujte etiketu, pak porovnejte cenu suchého balení a modelové 50g porce. Pokud už máte doma vločky nebo jinou vhodnou obilovinu, nemusíte kupovat hotovou směs.</p>',
