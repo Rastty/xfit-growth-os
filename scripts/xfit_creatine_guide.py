@@ -150,16 +150,18 @@ def shortlist(catalog, base, sample, budget=1500):
 def comparison_overview(chosen):
     """Same selected variants as full cards; no new merchant destinations."""
     rows = []
+    lowest_pack_price = min(offer['price_czk'] for offer in chosen)
     for i, offer in enumerate(chosen, 1):
         title = html.escape(offer["title"])
         price = f'{offer["price_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         unit = f'{offer["price_per_100g_powder_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         rows.append(
-            '<a data-xfit-creatine-compare="'+str(i)+'" href="#xfit-offer-'+str(i)+'" '
+            '<a data-xfit-creatine-compare="'+str(i)+'" data-google-vignette="false" href="#xfit-offer-'+str(i)+'" '
             'style="display:block;min-width:0;box-sizing:border-box;min-height:110px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
             '<strong style="display:block;color:#115e59;">'+title+'</strong>'
             '<span style="display:block;margin:4px 0;font-size:.9em;">'+str(offer["mass_g"])+' g · '+price+' Kč za balení</span>'
             '<strong style="display:block;font-size:1.15em;color:#115e59;">'+unit+' Kč / 100 g</strong>'
+            + ('<span data-xfit-lowest-pack="true" style="display:block;font-size:.85em;font-weight:700;color:#115e59;margin-top:4px;">Nejnižší cena balení ve výběru</span>' if offer["price_czk"] == lowest_pack_price else '') +
             '<span style="display:block;font-size:.85em;margin-top:4px;color:#33453e;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
     return (
@@ -239,6 +241,7 @@ def build_document(catalog, base, sample):
         model_portion_intro("creatine"),
       '<div class="xfit-product-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">'
     ]
+    lowest_pack_price = min(offer["price_czk"] for offer in chosen)
     for i,offer in enumerate(chosen):
         disclosure_id="xfit-creatine-partner-"+str(i+1)
         title=html.escape(offer["title"])
@@ -248,6 +251,9 @@ def build_document(catalog, base, sample):
         price=f'{offer["price_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         unit=f'{offer["price_per_100g_powder_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         label="Nejnižší jednotková cena ve výběru" if i==0 else "Alternativa podle ceny a velikosti balení"
+        if offer["price_czk"] == lowest_pack_price:
+            label = (label + " · Nejnižší cena balení ve výběru" if i == 0 else
+                     "Nejnižší cena balení ve výběru")
         image=('<p><img src="'+html.escape(offer["image"],quote=True)+
                '" alt="'+title+'" loading="lazy" width="120" height="120" style="display:block;margin:0 auto;max-width:100%;width:120px;height:120px;object-fit:contain;" /></p>'
                if offer["image"] else "")
