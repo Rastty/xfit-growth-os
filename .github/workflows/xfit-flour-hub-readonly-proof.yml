@@ -1,0 +1,61 @@
+name: XFIT Flour Hub Read-only Proof
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-flour-hub-readonly-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm exact current source and all sixteen public paths without writing
+        run: |
+          python - <<'PY'
+          import json
+          from scripts.xfit_beginner_flour_hub import identity, source_get, revised, public_complete, URL, SLUG, destination_check, card_rank, homepage_get, archive_rank, category_public_get
+          from scripts.wp_publish import verify_public, PublishError
+          from scripts.xfit_affiliate_public_audit import read_public_page
+          destination_check()
+          post=identity(source_get())
+          raw=post["content"]["raw"]
+          if revised(raw)!=raw or not public_complete(read_public_page(SLUG)):
+              raise PublishError("Expected sixteen paths not present")
+          verify_public(URL,post["title"]["raw"],raw)
+          if card_rank(homepage_get())!=1 or archive_rank(category_public_get())!=1:
+              raise PublishError("Expected homepage and category discovery not present")
+          print(json.dumps({"state":"FLOUR_HUB_READONLY_PUBLIC_VERIFIED","post_id":post["id"],"choices":16,"wordpress_writes":0}))
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify live navigation at three widths without writing
+        run: node tests/beginner_flour_hub_mobile.cjs live
+      - name: Preserve browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flour-hub-readonly-proof
+          path: reports/browser-qa/beginner-flour-hub-live-*.png
+          retention-days: 7
+          if-no-files-found: ignore
