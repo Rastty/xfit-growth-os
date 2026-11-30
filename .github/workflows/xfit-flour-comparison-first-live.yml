@@ -1,10 +1,7 @@
 name: XFIT Flour Comparison First Live Release
+# Initial publication completed: WP #26435. Manual new-only check only.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-flour-comparison-first-live.yml'
 permissions:
   contents: read
 concurrency:
