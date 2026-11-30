@@ -2,6 +2,11 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## HOTOVO / OVĚŘENO — TURBO 30.11. (sladidla: vstupy z článků)
+
+- [PR #576](https://github.com/Rastty/xfit-growth-os/pull/576) MERGED `4ad47c4174bbacad2d0fb2b8d7a2bef6f91bebdf`, exact-head CI 46484293169 SUCCESS. [Release 46484368211](https://github.com/Rastty/xfit-growth-os/actions/runs/46484368211) SUCCESS: WP #607 [čtyři zdroje cukru](https://xfit.cz/ctyri-zaludne-zdroje-cukru/) doplněn o model ceny náhrady v receptu a kontext etikety; WP #11047 [ovesné sušenky](https://xfit.cz/7-kreativnich-fitness-receptu-na-ovesne-susenky-vyzkousejte-nove-kombinace/) doplněn o méně sladkou variantu, no-buy, upozornění na xylitol a psy. Oba mají jeden responzivní CTA na #26431. Oba původní zdroje zkontrolovány a zálohovány před první změnou, 2 sekvenční content-only POST, 2 exact authenticated/public proof, live 375px PASS, původní HTML mimo bloky a metadata zachovány. Žádné nové URL ani kliky na obchod.
+- **Výsledek:** 2 ověřené produkční aktualizace. Další priorita: nový odlišný nákupní záměr podle skutečného katalogu; případně relevantní další receptová cesta bez duplicity, první plánovaný refresh sladidel zatím neověřen. GSC/GA4/Affial dopad UNKNOWN.
+
 ## HOTOVO / OVĚŘENO — TURBO 30.11. (sladidla na pečení)
 
 - [PR #573](https://github.com/Rastty/xfit-growth-os/pull/573) MERGED `1ffdd525a9969488cb1636219dfebef3d4fbbd99`, CI 46482376631 SUCCESS. Nový výběr erythritol/xylitol/maltitol/směsi se stévií, oddělené skupiny, přesná hmotnost, cena balení/100 g/model 10 g a 100 g spotřeby, výpočet ceny receptu podle etikety, no-buy, technologické limity, WHO/EU/FDA zdroje, upozornění na xylitol a psy, FAQ. První release 46482487322 bezpečně blokován před zápisem, jen 2 nabídky erythritolu.
