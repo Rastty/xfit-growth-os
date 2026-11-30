@@ -152,5 +152,20 @@ if __name__ == "__main__":
     try:
         (snapshot if args.step == "snapshot" else apply)()
     except (PublishError, ValueError, OSError, KeyError, TypeError) as exc:
-        print("XFIT_PLANT_REFRESH_BLOCKED: " + type(exc).__name__)
+        # Only fixed, locally authored messages may appear in public CI logs.
+        safe_reasons = {
+            "Plant generated block boundaries missing or ambiguous": "BOUNDARIES",
+            "Plant retrieval date or offer block order invalid": "DATE_OR_ORDER",
+            "Unexpected plant generated card structure": "CARD_STRUCTURE",
+            "Missing original plant ownership marker": "OWNERSHIP",
+            "Missing plant post ownership": "OWNERSHIP",
+            "Pinned plant post identity/title/source changed": "IDENTITY",
+            "Prepared plant source does not match the current feed": "PREPARED_DRIFT",
+            "Catalog retrieval is stale or from the future": "FEED_AGE",
+            "Missing verified catalog retrieval timestamp": "FEED_TIMESTAMP",
+            "Plant backup manifest invalid": "BACKUP",
+            "Plant source changed after immutable backup": "CONCURRENT_EDIT",
+        }
+        code = safe_reasons.get(str(exc), classify_wp_write_failure(exc))
+        print("XFIT_PLANT_REFRESH_BLOCKED: " + type(exc).__name__ + " " + code)
         raise SystemExit(2)

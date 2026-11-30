@@ -88,6 +88,7 @@ class PlantComparisonTests(unittest.TestCase):
         body=build_document(data,BASE,SAMPLE)["content"]
         self.assertIn("900 g spotřeby: 448,20 Kč",body)
         self.assertIn("Nákup alespoň 900 g: 498,00 Kč",body)
+        self.assertIn('data-xfit-plant-checkout-min>399,00 Kč',body)
         self.assertIn('class="xfit-plant-card-grid google-anno-skip"',body)
 
 if __name__ == "__main__":
