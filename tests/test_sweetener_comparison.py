@@ -12,6 +12,8 @@ class SweetenerTests(unittest.TestCase):
         b=row(2,"Xylitol - březový cukr 500 g",150,path="xyl")
         c=row(3,"Stévie s erythritolem 500 g",200,path="mix")
         self.assertEqual(sweetener_kind(c),"erythritol-stevia")
+        self.assertEqual(sweetener_kind(row(7,"Xylitol 100 g",150,"Náhrady cukru")),"xylitol")
+        self.assertIsNone(sweetener_kind(row(8,"Erythritol kapky 100 g",150,"Náhrady cukru")))
         self.assertIsNone(sweetener_kind(row(4,"Stévie 100 g",200)))
         self.assertIsNone(sweetener_kind(row(5,"Erythritol xylitol mix 500 g",5)))
         self.assertIsNone(sweetener_kind(row(6,"Erythritol 500 g",5,"Prášek")))
