@@ -1,0 +1,42 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const URL='https://xfit.cz/xfit-os-doplnky-pro-zacatecniky/';
+const routes=['https://xfit.cz/jaky-typ-proteinu-si-vybrat-pro-pripravu-proteinovych-snacku-a-napoju/','https://xfit.cz/xfit-os-snidane-instantni-kase-porovnani/','https://xfit.cz/xfit-os-arasidova-a-orechova-masla/','https://xfit.cz/xfit-os-orechy-a-seminka-porovnani/','https://xfit.cz/xfit-os-oleje-ve-spreji-porovnani/','https://xfit.cz/xfit-os-maltodextrin-dextroza-sacharidy-porovnani/','https://xfit.cz/xfit-os-erythritol-xylitol-sladidla-na-peceni/','https://xfit.cz/xfit-os-sejkry-a-sportovni-lahve/','https://xfit.cz/xfit-os-fitness-obleceni-nabidky/'];
+(async()=>{
+  const phase=process.argv[2];assert.ok(['preview','live'].includes(phase));
+  const browser=await chromium.launch({headless:true});
+  try {
+    for (const width of [375,768,1280]){
+    const page=await browser.newPage({viewport:{width,height:812}});
+    if(phase==='preview'){
+      await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1">'+fs.readFileSync('reports/beginner-sweetener-hub-preview.html','utf8'));
+    }else{
+      await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
+      await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
+      assert.equal(page.url(),URL);
+    }
+    const original=page.locator('section[data-xfit-choice-version="four-lanes-20261127"]');
+    assert.equal(await original.count(),1);
+    assert.equal(await original.locator('a').count(),6);
+    assert.ok((await original.locator('a').first().textContent()).includes('bez nákupu'));
+    const nav=page.locator('#xfit-dalsi-nabidky-20261127');
+    assert.equal(await nav.count(),1);
+    assert.deepEqual(await nav.locator('a').evaluateAll(xs=>xs.map(a=>a.getAttribute('href'))),routes);
+    for(const a of await nav.locator('a').all()){
+      const box=await a.boundingBox();
+      assert.ok(box&&box.height>=44&&box.x>=-1&&box.x+box.width<=width+1);
+    }
+    assert.equal(await nav.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+    assert.equal(await nav.locator('h2').textContent(),'Fitness jídlo, snídaně a svačiny');
+    assert.equal(await nav.locator('h3').textContent(),'Praktické pomůcky a oblečení');
+    await nav.locator('a').first().focus();
+    assert.equal(await nav.locator('a').first().evaluate(a=>document.activeElement===a),true);
+    fs.mkdirSync('reports/browser-qa',{recursive:true});
+    await nav.scrollIntoViewIfNeeded();
+    await page.screenshot({path:'reports/browser-qa/beginner-sweetener-hub-'+phase+'-'+width+'.png'});
+    console.log(JSON.stringify({state:'SWEET_HUB_MOBILE_'+phase.toUpperCase()+'_VERIFIED',width,choices:15,merchant_clicks:0}));
+    await page.close();
+    }
+  }finally{await browser.close();}
+})().catch(e=>{console.error('SWEET_HUB_MOBILE_QA_FAILED '+e.name+': '+String(e.message||'').slice(0,200));process.exitCode=2;});
