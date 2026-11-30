@@ -35,7 +35,7 @@ PRICE_LIMIT = Decimal("1500")
 def sweetener_kind(row):
     title = folded(row.get("title") or "")
     category = " ".join(re.findall(r"[a-z0-9]+", folded(row.get("category") or "")))
-    if category not in ("praskove sladidla", "praskova sladidla"):
+    if category not in ("praskove sladidla", "praskova sladidla", "nahrady cukru", "sladidla", "zdrave potraviny"):
         return None
     if re.search(r"\b(?:kapk\w*|drops|tekut\w*|sirup\w*|tablet\w*|kapsl\w*|set|balicek|multipack|vzorek|sample|sukraloz\w*|sucralose|aspartam\w*|sacharin\w*|acesulfam\w*|sorbitol|mannitol)\b", title):
         return None
@@ -64,7 +64,7 @@ def shortlist(catalog, base, sample):
     for row in items:
         kind = sweetener_kind(row)
         mass = mass_grams(row.get("title"))
-        if not kind or mass is None or not 100 <= mass <= 5000:
+        if not kind or mass is None or not 50 <= mass <= 5000:
             continue
         pid, url, ean = row.get("id"), row.get("source_url"), row.get("ean") or ""
         if row.get("merchant") != "NaMaximum.cz" or not isinstance(url, str):
@@ -235,6 +235,16 @@ def prepare():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     verified_catalog_fetch_time(catalog, required=True)
     base, sample = os.environ["XFIT_AFFIL_DEFAULT_LINK"], os.environ["XFIT_AFFIL_SAMPLE_PRODUCT_LINK"]
+    # Aggregate only; do not emit source rows, merchant URLs or campaign data.
+    from collections import Counter
+    coverage = Counter()
+    for row in catalog["products"]:
+        if re.search(r"\b(?:erythritol\w*|erytritol\w*|xylitol\w*|maltitol\w*|brezov\w* cuk\w*)\b", folded(row.get("title") or "")):
+            category = folded(row.get("category") or "")
+            kind = sweetener_kind(row)
+            mass = mass_grams(row.get("title"))
+            coverage[(category, kind or "excluded", "mass_eligible" if mass is not None and 50 <= mass <= 5000 else "mass_excluded")] += 1
+    print(json.dumps({"state": "SWEETENER_CATEGORY_SCREEN", "counts": [[*k,v] for k,v in sorted(coverage.items())], "wordpress_writes": 0}))
     groups = shortlist(catalog, base, sample)
     print(json.dumps({"state": "SWEETENER_SOURCE_COVERAGE", "eligible_families":
                       {kind: len(rows) for kind, rows in groups.items()},

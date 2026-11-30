@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/xfit-sweetener-comparison-first-live.yml'
+      - 'scripts/xfit_sweetener_comparison.py'
 permissions:
   contents: read
 concurrency:
