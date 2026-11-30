@@ -31,6 +31,19 @@ class CreatineGuideTests(unittest.TestCase):
             item(403,"Creatine Monohydrate Complex 500g",180,500),
             item(404,"Creatine Creatine 500g",420,500),
         ]}
+    def test_whole_pack_checkout_model_is_not_consumption_price(self):
+        from decimal import Decimal
+        from scripts.xfit_creatine_guide import model_checkout
+        self.assertEqual(model_checkout({"mass_g":250,"price_czk":270}),
+                         (Decimal("3.24"),Decimal("324.00"),2,Decimal("540"),200))
+        self.assertEqual(model_checkout({"mass_g":500,"price_czk":430}),
+                         (Decimal("2.58"),Decimal("258.00"),1,Decimal("430"),200))
+        body=build_document(self.catalog,BASE,SAMPLE)["content"]
+        self.assertIn("Nákup alespoň 300 g: 540,00 Kč",body)
+        self.assertIn("300 g spotřeby: 258,00 Kč",body)
+        self.assertIn("data-xfit-creatine-checkout-min>430,00 Kč",body)
+        self.assertIn('id="xfit-creatine-compare" class="google-anno-skip"',body)
+
     def test_compact_comparison_matches_selected_variants(self):
         chosen = shortlist(self.catalog, BASE, SAMPLE)
         body = build_document(self.catalog, BASE, SAMPLE)["content"]
