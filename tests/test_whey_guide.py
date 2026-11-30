@@ -22,6 +22,20 @@ class WheyTests(unittest.TestCase):
             offer(13,"Whey Concentrate 500g",450),
             offer(14,"Whey gainer 1kg",400,"Proteiny na objem a růst svalů")
         ]}
+    def test_whole_pack_checkout_model_is_not_consumption_price(self):
+        from decimal import Decimal
+        from scripts.xfit_whey_guide import model_checkout
+        self.assertEqual(model_checkout({"mass_g":500,"price_czk":450}),
+                         (Decimal("27.00"),Decimal("810.00"),2,Decimal("900"),100))
+        self.assertEqual(model_checkout({"mass_g":1000,"price_czk":700}),
+                         (Decimal("21.00"),Decimal("630.00"),1,Decimal("700"),100))
+        body=build_document(self.catalog,BASE,SAMPLE)["content"]
+        self.assertIn("Nákup alespoň 900 g: 900,00 Kč",body)
+        self.assertIn("900 g spotřeby: 630,00 Kč",body)
+        self.assertIn("data-xfit-whey-checkout-min>700,00 Kč",body)
+        self.assertIn('id="xfit-whey-compare" class="google-anno-skip"',body)
+        self.assertEqual(body.count('class="xfit-product-card"'),3)
+
     def test_whey_document(self):
         doc=build_document(self.catalog,BASE,SAMPLE)
         self.assertEqual(doc["slug"],"xfit-os-syrovatkovy-protein-porovnani")
