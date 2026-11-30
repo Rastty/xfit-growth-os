@@ -4,6 +4,7 @@ import html
 import json
 import os
 from collections import Counter
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
 
@@ -50,25 +51,43 @@ def shortlist(catalog, base, sample):
     return rows, len(families)
 
 
+MODEL_MASS = 900
+
+def model_cost(item):
+    """Separate consumption cost from whole-pack checkout cost."""
+    mass = item["mass_g"]
+    price = Decimal(str(item["price_czk"]))
+    packs = (MODEL_MASS + mass - 1) // mass
+    portion = (price * 30 / mass).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    consumed = (price * MODEL_MASS / mass).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return portion, consumed, packs, price * packs, packs * mass - MODEL_MASS
+
+
 def comparison_overview(chosen):
     """Same feed-backed variants as cards; no new merchant destinations."""
     rows = []
     for n, item in enumerate(chosen, 1):
         title = html.escape(item["title"])
+        portion, consumed, packs, checkout, remaining = model_cost(item)
         rows.append(
             '<a data-xfit-plant-compare="' + str(n) + '" href="#xfit-plant-offer-' + str(n) +
-            '" style="display:block;min-width:0;box-sizing:border-box;min-height:110px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
+            '" data-google-vignette="false" style="display:block;min-width:0;box-sizing:border-box;min-height:110px;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;line-height:1.4;">'
             '<strong data-xfit-compare-title style="display:block;color:#115e59;">' + title + '</strong>'
             '<span style="display:block;margin:4px 0;font-size:.9em;">' + str(item["mass_g"]) + ' g · ' + money(item["price_czk"]) + ' za balení</span>'
             '<strong style="display:block;font-size:1.15em;color:#115e59;">' + money(item["price_per_100g_powder_czk"]) + ' / 100 g prášku</strong>'
+            '<span data-xfit-plant-portion style="display:block;margin:6px 0;font-size:.9em;">30 g prášku: ' + money(portion) + '</span>'
+            '<span data-xfit-plant-consumed style="display:block;font-size:.85em;">900 g spotřeby: ' + money(consumed) + '</span>'
+            '<span data-xfit-plant-checkout style="display:block;font-size:.9em;font-weight:700;">Nákup alespoň 900 g: ' + money(checkout) + '</span>'
+            '<span data-xfit-plant-packs style="display:block;font-size:.85em;">Balení: ' + str(packs) + ' · zůstane ' + str(remaining) + ' g</span>'
             '<span style="display:block;font-size:.85em;margin-top:4px;color:#33453e;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
     return (
-        '<section id="xfit-plant-compare" aria-label="Rychlé porovnání všech balení" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-plant-compare" class="google-anno-skip" aria-label="Rychlé porovnání všech balení" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<h3 style="margin:0 0 8px;font-size:1.2rem;line-height:1.3;color:#172d26;">Všechna balení na jednom místě</h3>'
         '<p style="margin:0 0 12px;font-size:.9em;">' + str(len(chosen)) + ' vybraných nabídek z jednoho obchodu, seřazeno podle ceny za 100 g prášku. Cena bez dopravy; obsah bílkovin ověřte na etiketě.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;"><strong>Model 900 g = 30 × 30 g prášku.</strong> Nejde o doporučenou dávku ani nutnost kupovat zásobu. Cena spotřeby je poměrná; skutečně zaplatíte celá balení. Zbytek je nevyužité množství z tohoto modelu, nikoli odpad.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(rows) + '</div>'
-        '<p style="margin:10px 0 0;"><a href="#xfit-plant-offers" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#115e59;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Zobrazit podrobnosti a dostupnost <span aria-hidden="true">→</span></a></p></section>'
+        '<p style="margin:10px 0 0;"><a href="#xfit-plant-offers" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#115e59;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Zobrazit podrobnosti a dostupnost <span aria-hidden="true">→</span></a></p></section>'
     )
 
 
@@ -91,11 +110,11 @@ def build_document(catalog, base, sample):
         catalog_retrieval_notice(catalog),
         '<p><strong>Rozsah:</strong> porovnáváme jen omezený výběr NaMaximum.cz z ověřeného XML katalogu. Názvy naznačují rostlinný původ, ale samy nedokládají kompletní složení ani nepřítomnost mléka či jiných alergenů. Cena za 100 g prášku není cena za 100 g skutečných bílkovin. Cena dopravy není zahrnuta.</p>',
         '<h2>Rychlé cenové rozhodnutí</h2>',
-        '<p>Nejnižší cena za 100 g prášku ve výběru: <a href="#xfit-plant-offer-1">' + html.escape(chosen[0]["title"]) + '</a> — ' + money(chosen[0]["price_per_100g_powder_czk"]) + '. Nejnižší jednorázová útrata: <a href="#xfit-plant-offer-' + str(cheapest+1) + '">' + html.escape(chosen[cheapest]["title"]) + '</a> — ' + money(chosen[cheapest]["price_czk"]) + ' za balení. Pořadí neurčuje provize ani slibovaná účinnost.</p>',
+        '<p class="google-anno-skip">Nejnižší cena za 100 g prášku ve výběru: <a href="#xfit-plant-offer-1">' + html.escape(chosen[0]["title"]) + '</a> — ' + money(chosen[0]["price_per_100g_powder_czk"]) + '. Nejnižší jednorázová útrata: <a href="#xfit-plant-offer-' + str(cheapest+1) + '">' + html.escape(chosen[cheapest]["title"]) + '</a> — ' + money(chosen[cheapest]["price_czk"]) + ' za balení. Pořadí neurčuje provize ani slibovaná účinnost.</p>',
         comparison_overview(chosen),
         '<h2 id="xfit-plant-offers">Rostlinné proteiny: balení a ceny</h2>',
         '<p>Partnerské odkazy: Xfit.cz může získat provizi z nákupu. Výběr je omezený na jednoho prodejce a není nezávislým testem kvality. U každé nabídky ověřte přesnou variantu, aktuální cenu, složení a dostupnost u prodejce.</p>',
-        '<div class="xfit-plant-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">',
+        '<div class="xfit-plant-card-grid google-anno-skip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">',
     ]
     for n, item in enumerate(chosen, start=1):
         title = html.escape(item["title"])
@@ -118,7 +137,7 @@ def build_document(catalog, base, sample):
         )
     parts += [
         '</div>',
-        '<p><a href="#xfit-plant-compare" style="display:inline-block;padding:12px 0;">Zpět na porovnání balení</a></p>',
+        '<p><a href="#xfit-plant-compare" data-google-vignette="false" style="display:inline-block;padding:12px 0;">Zpět na porovnání balení</a></p>',
         '<h2>Jak vybrat konkrétní zdroj bílkovin</h2>',
         '<p>Sója, hrách, rýže a směsi jsou různé zdroje, nikoli automaticky zaměnitelné výrobky. Začněte u surovin uvedených na etiketě, nikoli u slova „vegan“ v názvu. Při výběru porovnejte obsah bílkovin na 100 g samotného prášku, příchuť, úplné složení a případné alergeny. Samotný rostlinný název neprokazuje vhodnost při potravinové alergii.</p>',
         '<p>Pokud si nejste jistí, zda bude prášek vyhovovat při běžné přípravě, může být menší balení praktičtější i při vyšší ceně na 100 g. Nekupujte zásobu jen proto, že má výhodnější přepočet. U zcela rozdílných výrobků porovnávejte cenu až po kontrole, že oba odpovídají vašemu účelu.</p>',

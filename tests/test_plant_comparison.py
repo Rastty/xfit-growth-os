@@ -76,5 +76,19 @@ class PlantComparisonTests(unittest.TestCase):
         with self.assertRaises(PublishError):
             build_document(data, BASE, SAMPLE)
 
+    def test_consumption_is_not_whole_pack_checkout(self):
+        from scripts.xfit_plant_comparison import model_cost
+        from decimal import Decimal
+        self.assertEqual(model_cost({"mass_g":500,"price_czk":249}),
+                         (Decimal("14.94"),Decimal("448.20"),2,Decimal("498"),100))
+        self.assertEqual(model_cost({"mass_g":1000,"price_czk":399}),
+                         (Decimal("11.97"),Decimal("359.10"),1,Decimal("399"),100))
+        data=catalog(item(1,"Sójový protein 500 g",249,path="soja"),
+                     item(2,"Rýžový protein 1 kg",399,path="ryze"))
+        body=build_document(data,BASE,SAMPLE)["content"]
+        self.assertIn("900 g spotřeby: 448,20 Kč",body)
+        self.assertIn("Nákup alespoň 900 g: 498,00 Kč",body)
+        self.assertIn('class="xfit-plant-card-grid google-anno-skip"',body)
+
 if __name__ == "__main__":
     unittest.main()

@@ -13,6 +13,7 @@ async function main() {
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.ok(links.length >= 2 && links.length <= 6);
     if(phase === 'live'){
+      await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
       await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
@@ -21,6 +22,8 @@ async function main() {
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
     const overview = page.locator('#xfit-plant-compare');
+    assert.ok(await overview.evaluate(el=>el.classList.contains('google-anno-skip')));
+    assert.equal(await page.locator('.xfit-plant-card-grid.google-anno-skip').count(),1);
     const choices = overview.locator('a[data-xfit-plant-compare]');
     assert.equal(await choices.count(),links.length);
     assert.equal(await overview.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
@@ -31,6 +34,16 @@ async function main() {
       assert.equal(await choice.getAttribute('href'),'#'+await c.getAttribute('id'));
       assert.equal(normal(await choice.locator('[data-xfit-compare-title]').textContent()),normal(await c.locator('h3').textContent()));
       assert.ok((await choice.textContent()).includes('/ 100 g prášku'));
+      const packLine=normal(await c.locator('p').filter({hasText:'za balení'}).first().textContent());
+      const mass=Number(packLine.split('za balení ')[1].replace(/[^\d]/g,''));
+      const price=Number(packLine.split(' Kč')[0].replace(/\s/g,'').replace(',','.'));
+      const val=async sel=>Number((await choice.locator(sel).textContent()).split(': ')[1].replace(/[^\d,]/g,'').replace(',','.'));
+      const packs=Math.ceil(900/mass);
+      assert.ok(Math.abs(await val('[data-xfit-plant-portion]')-price*30/mass)<0.011);
+      assert.ok(Math.abs(await val('[data-xfit-plant-consumed]')-price*900/mass)<0.011);
+      assert.ok(Math.abs(await val('[data-xfit-plant-checkout]')-price*packs)<0.011);
+      assert.equal(normal(await choice.locator('[data-xfit-plant-packs]').textContent()),'Balení: '+packs+' · zůstane '+(packs*mass-900)+' g');
+      assert.equal(await choice.getAttribute('data-google-vignette'),'false');
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -42,7 +55,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/plant-'+phase+'.png'});
-    console.log(JSON.stringify({state:'PLANT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'PLANT_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,whole_pack_model_verified:true,decision_ad_intent_exclusion_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
-main().catch(error=>{console.error('PLANT_MOBILE_QA_FAILED: '+error.name);process.exitCode=2;});
+main().catch(error=>{console.error('PLANT_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').slice(0,200));process.exitCode=2;});
