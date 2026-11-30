@@ -81,11 +81,14 @@ def comparison_overview(chosen):
             '<span data-xfit-plant-packs style="display:block;font-size:.85em;">Balení: ' + str(packs) + ' · zůstane ' + str(remaining) + ' g</span>'
             '<span style="display:block;font-size:.85em;margin-top:4px;color:#33453e;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    checkout_index = min(range(len(chosen)), key=lambda i: (model_cost(chosen[i])[3], chosen[i]["price_czk"], i))
+    best = chosen[checkout_index]
     return (
         '<section id="xfit-plant-compare" class="google-anno-skip" aria-label="Rychlé porovnání všech balení" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<h3 style="margin:0 0 8px;font-size:1.2rem;line-height:1.3;color:#172d26;">Všechna balení na jednom místě</h3>'
         '<p style="margin:0 0 12px;font-size:.9em;">' + str(len(chosen)) + ' vybraných nabídek z jednoho obchodu, seřazeno podle ceny za 100 g prášku. Cena bez dopravy; obsah bílkovin ověřte na etiketě.</p>'
         '<p style="margin:0 0 12px;font-size:.9em;"><strong>Model 900 g = 30 × 30 g prášku.</strong> Nejde o doporučenou dávku ani nutnost kupovat zásobu. Cena spotřeby je poměrná; skutečně zaplatíte celá balení. Zbytek je nevyužité množství z tohoto modelu, nikoli odpad.</p>'
+        '<p data-xfit-plant-lowest-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za celá balení pro model 900 g:</strong> <a data-google-vignette="false" href="#xfit-plant-offer-' + str(checkout_index+1) + '">' + html.escape(best["title"]) + '</a> · <strong data-xfit-plant-checkout-min>' + money(model_cost(best)[3]) + '</strong> bez dopravy. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(rows) + '</div>'
         '<p style="margin:10px 0 0;"><a href="#xfit-plant-offers" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#115e59;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Zobrazit podrobnosti a dostupnost <span aria-hidden="true">→</span></a></p></section>'
     )

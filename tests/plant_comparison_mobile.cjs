@@ -26,6 +26,15 @@ async function main() {
     assert.equal(await page.locator('.xfit-plant-card-grid.google-anno-skip').count(),1);
     const choices = overview.locator('a[data-xfit-plant-compare]');
     assert.equal(await choices.count(),links.length);
+    const parseMoney=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
+    const winner=overview.locator('[data-xfit-plant-lowest-checkout]');
+    assert.equal(await winner.count(),1);
+    const checkoutValues=(await choices.locator('[data-xfit-plant-checkout]').allTextContents()).map(t=>parseMoney(t.split(': ')[1]));
+    assert.equal(parseMoney(await winner.locator('[data-xfit-plant-checkout-min]').textContent()),Math.min(...checkoutValues));
+    const winnerHref=await winner.locator('a').getAttribute('href');
+    const winnerIndex=Number(winnerHref.split('-').pop())-1;
+    assert.equal(checkoutValues[winnerIndex],Math.min(...checkoutValues));
+    assert.equal(await page.locator(winnerHref).count(),1);
     assert.equal(await overview.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
     const normal = text => text.replace(/\s+/gu,' ').trim();
     for(let i=0;i<links.length;i++){
