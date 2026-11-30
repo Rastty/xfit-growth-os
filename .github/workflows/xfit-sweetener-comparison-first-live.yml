@@ -1,11 +1,7 @@
 name: XFIT Sweetener Comparison First Live Release
+# Initial publication completed: WP #26431. Manual new-only check only.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-sweetener-comparison-first-live.yml'
-      - 'scripts/xfit_sweetener_comparison.py'
 permissions:
   contents: read
 concurrency:
