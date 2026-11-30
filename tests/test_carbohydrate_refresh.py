@@ -8,10 +8,11 @@ from test_plant_comparison import BASE,SAMPLE,catalog
 
 class CarbohydrateRefreshTests(unittest.TestCase):
     def test_only_owned_generated_regions_change(self):
+        fetched_at = datetime.now(timezone.utc).isoformat()
         def doc(price):
             data=catalog(item(1,"Maltodextrin 1 kg",price,category="Jednoduché / Rychlé sacharidy"),
                          item(2,"Dextróza 500 g",100,category="Jednoduché / Rychlé sacharidy"))
-            data["fetched_at_utc"]="2026-11-29T18:00:00+00:00"
+            data["fetched_at_utc"]=fetched_at
             return build_document(data,BASE,SAMPLE)["content"]
         old=MARKER+"\n"+doc(160)
         old=old.replace("Průvodce je určen dospělým","Tento průvodce je určen dospělým")
