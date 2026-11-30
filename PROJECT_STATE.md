@@ -2,6 +2,12 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## HOTOVO / OVĚŘENO — TURBO 30.11. (whey: skutečná útrata za balení)
+
+- [PR #581](https://github.com/Rastty/xfit-growth-os/pull/581) MERGED `b221aefb86b78f8e3683a19115557814fb20f699`, exact-head CI 46488514839 SUCCESS, mobile preview 46488514847 SUCCESS. [Release 46488645638](https://github.com/Rastty/xfit-growth-os/actions/runs/46488645638) SUCCESS: WP #25456, [syrovátkové proteiny](https://xfit.cz/xfit-os-syrovatkovy-protein-porovnani/), 6 karet, model 30 g/900 g, poměrná cena spotřeby vs. útrata za celá balení, počet balení a zbytek, přímá cesta na nejlevnější skutečnou útratu v zobrazeném výběru. Bez dávkovacího doporučení, bez domnělého obsahu bílkovin či ceny dopravy. Stávající label bridge, alergeny, no-buy, výběr a affiliate mechanismus zachovány. Před zápisem záloha, public_site_modified=true, live 375/1280 PASS včetně checkout_model_verified=true. [GET-only 46488645487](https://github.com/Rastty/xfit-growth-os/actions/runs/46488645487) nezávisle potvrdil 6 karet a oba viewporty. Žádné merchant clicks.
+- Dokončena kontrola předchozího [hub GET-only 46487570953](https://github.com/Rastty/xfit-growth-os/actions/runs/46487570953): SUCCESS, 16 cest, live 375/768/1280 PASS, 0 WP zápisů. Nejde o nový zápis tohoto cyklu.
+- **Výsledek:** 1 nová ověřená produkční aktualizace, 1 merged PR. Skutečné provize a dopad na konverze UNKNOWN. Další priorita: podobné rozhodování u kreatinu (s ohledem na stávající výběr a bezpečné modely), případně nový samostatný segment podle skutečného katalogu. Nepřidávat duplicitní produktové stránky.
+
 ## HOTOVO / OVĚŘENO — TURBO 30.11. (mouky: vstupy z receptů)
 
 - Dokončení předchozího [hub release 46486353277](https://github.com/Rastty/xfit-growth-os/actions/runs/46486353277): PUBLIC_FLOUR_HUB_VERIFIED WP #25458, 16 cest, 1 POST, homepage/category rank 1, live 375px PASS. Job jako celek FAILURE pouze kvůli timeoutu navigace při další šířce. Jde o předchozí ověřený produkční zápis, ne novou změnu tohoto cyklu. Žádné opakování POST.
