@@ -10,12 +10,13 @@ import json
 import os
 import re
 import sys
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlsplit
 from scripts.xfit_creatine_guide import build_tracked_url, safe_image
 from scripts.xfit_select import select_offers, choose_price_scenarios
 from scripts.xfit_click_metadata import card_click_attributes
-from scripts.xfit_budget_choices import budget_choices
+from scripts.xfit_budget_choices import budget_choices, money
 from scripts.xfit_price_tradeoff import price_tradeoff
 from scripts.xfit_model_portions import model_portion_intro, model_portion_line
 from scripts.xfit_availability import delivery_note
@@ -35,11 +36,23 @@ def kind_label(title):
         return "Pravděpodobně koncentrát – ověřit etiketu"
     return "Typ ověřit na etiketě"
 
+MODEL_MASS = 900
+
+def model_checkout(offer):
+    """Price of powder consumed vs actual purchase of whole packages."""
+    mass = offer["mass_g"]
+    price = Decimal(str(offer["price_czk"]))
+    packs = (MODEL_MASS + mass - 1) // mass
+    portion = (price * 30 / mass).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    consumed = (price * MODEL_MASS / mass).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return portion, consumed, packs, price * packs, packs * mass - MODEL_MASS
+
 def comparison_overview(chosen):
     """Same selected variants as full cards; no new merchant destinations."""
     rows = []
     lowest_pack_price = min(offer['price_czk'] for offer in chosen)
     for i, offer in enumerate(chosen, 1):
+        portion, consumed, packs, checkout, remaining = model_checkout(offer)
         title = html.escape(offer["title"])
         price = f'{offer["price_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
         unit = f'{offer["price_per_100g_powder_czk"]:,.2f}'.replace(",", "\u00a0").replace(".", ",")
@@ -49,13 +62,21 @@ def comparison_overview(chosen):
             '<strong style="display:block;color:#115e59;">'+title+'</strong>'
             '<span style="display:block;margin:4px 0;font-size:.9em;">'+str(offer["mass_g"])+' g · '+price+' Kč za balení</span>'
             '<strong style="display:block;font-size:1.15em;color:#115e59;">'+unit+' Kč / 100 g prášku</strong>'
+            '<span data-xfit-whey-portion style="display:block;margin:6px 0;font-size:.9em;">30 g prášku: '+money(portion)+'</span>'
+            '<span data-xfit-whey-consumed style="display:block;font-size:.85em;">900 g spotřeby: '+money(consumed)+'</span>'
+            '<span data-xfit-whey-checkout style="display:block;font-size:.9em;font-weight:700;">Nákup alespoň 900 g: '+money(checkout)+'</span>'
+            '<span data-xfit-whey-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             + ('<span data-xfit-lowest-pack="true" style="display:block;font-size:.85em;font-weight:700;color:#115e59;margin-top:4px;">Nejnižší cena balení ve výběru</span>' if offer["price_czk"] == lowest_pack_price else '') +
             '<span style="display:block;font-size:.85em;margin-top:4px;color:#33453e;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    checkout_index = min(range(len(chosen)), key=lambda i: (model_checkout(chosen[i])[3], chosen[i]["price_czk"], i))
+    best = chosen[checkout_index]
     return (
-        '<section id="xfit-whey-compare" aria-label="Rychlé porovnání všech balení" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-whey-compare" class="google-anno-skip" aria-label="Rychlé porovnání všech balení" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<h2 style="margin:0 0 8px;font-size:1.3rem;line-height:1.3;color:#172d26;">Všechna balení na jednom místě</h2>'
         '<p style="margin:0 0 12px;font-size:.9em;">'+str(len(chosen))+' vybraných nabídek z jednoho obchodu, seřazeno podle ceny za 100 g prášku. Cena bez dopravy; nejde o cenu čistých bílkovin ani srovnání kvality.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;"><strong>Model 900 g = 30 × 30 g prášku.</strong> Jde jen o cenový scénář, nikoli doporučené dávkování ani 900 g skutečných bílkovin. Cena spotřeby je poměrná; při objednávce zaplatíte celá balení. Zbytek můžete využít později, pokud to dovolí etiketa a skladování.</p>'
+        '<p data-xfit-whey-lowest-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za celá balení pro model 900 g:</strong> <a data-google-vignette="false" href="#xfit-offer-'+str(checkout_index+1)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-whey-checkout-min>'+money(model_checkout(best)[3])+'</strong> bez dopravy. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">'+''.join(rows)+'</div>'
         '<p style="margin:10px 0 0;"><a href="#xfit-vyber-podle-rozpoctu" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#115e59;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Vybrat podle maximálního rozpočtu <span aria-hidden="true">→</span></a></p></section>'
     )
@@ -165,7 +186,7 @@ def build_document(catalog, base, sample):
         'Jde o stav při načtení XML, nikoli živou kontrolu skladu; finální '
         'dostupnost zkontrolujte u prodejce.</p>',
         model_portion_intro("whey"),
-        '<div class="xfit-product-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">'
+        '<div class="xfit-product-cards google-anno-skip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">'
     ]
     lowest_pack_price = min(offer["price_czk"] for offer in chosen)
     for index,item in enumerate(chosen):
