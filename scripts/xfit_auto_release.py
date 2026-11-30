@@ -217,11 +217,42 @@ def approved_ai_insertion(post, entry, pinned_content):
     return target["marker"]
 
 
+def approved_price_route_insertion(post, entry, pinned_content):
+    """Recognize only the exact separately released #421 price navigation.
+
+    Remove the byte-identical reviewed panel at its unique original heading
+    in memory, then require the original pinned content or the existing
+    allowlisted AI insertion contract. This function never writes WordPress
+    or modifies the owner-approved queue.
+    """
+    from scripts.xfit_protein_commerce_routes import SCOPES, PRICE_PANEL, PRICE_HEADING, proof
+    cfg = SCOPES["protein-price"]
+    if (entry["slug"] != cfg.slug or post.get("id") != cfg.post_id
+            or post.get("slug") != cfg.slug or post.get("link") != cfg.url
+            or post.get("status") != "publish"
+            or entry["marker"] != "protein-price-label-guide-v1"):
+        return None
+    raw = (post.get("content") or {}).get("raw")
+    insertion = PRICE_PANEL + "\n" + PRICE_HEADING
+    if (not isinstance(raw, str) or raw.count(insertion) != 1
+            or raw.count(PRICE_PANEL) != 1 or not proof(cfg, raw)):
+        return None
+    original = raw.replace(insertion, PRICE_HEADING, 1)
+    if original.count(PRICE_HEADING) != 1 or cfg.marker in original:
+        return None
+    stripped = dict(post, content={"raw": original})
+    marker = approved_ai_insertion(stripped, entry, pinned_content)
+    if original != pinned_content and not marker:
+        return None
+    return {"ai_marker": marker, "route_marker": cfg.marker}
+
+
 def publish_one(prepared, *, lookup=existing_owned_post,
                 writer=publish, public_check=check_public_marker,
                 ai_public_check=public_proof, body_public_check=verify_public):
     """Returns one sanitized receipt. No existing WordPress post is written."""
     verified_ai = 0
+    verified_price_routes = 0
     for entry in prepared:
         doc, slug = entry["doc"], entry["slug"]
         found = lookup(slug)
@@ -244,6 +275,22 @@ def publish_one(prepared, *, lookup=existing_owned_post,
                     body_public_check(url, doc["title"], content)
                     verified_ai += 1
                     continue
+                route = approved_price_route_insertion(found, entry, desired)
+                if route:
+                    # Independent public proof of original marker and the entire
+                    # current body; explicitly prove the approved route marker.
+                    from scripts.xfit_protein_commerce_routes import SCOPES, proof
+                    from scripts.xfit_affiliate_public_audit import read_public_page
+                    url = found["link"]
+                    public_check(url, entry["marker"])
+                    if route["ai_marker"]:
+                        ai_public_check(url, route["ai_marker"], kind="enhance")
+                        verified_ai += 1
+                    body_public_check(url, doc["title"], content)
+                    if not proof(SCOPES["protein-price"], read_public_page(slug)):
+                        raise PublishError("Approved price navigation not visible publicly")
+                    verified_price_routes += 1
+                    continue
             # A previous WP POST may have succeeded but readback failed.
             # Fail closed instead of rewriting or creating a duplicate.
             raise PublishError("Existing WordPress post differs from pinned queue; manual review required: " + slug)
@@ -256,7 +303,8 @@ def publish_one(prepared, *, lookup=existing_owned_post,
                 "marker": entry["marker"], "new_posts": 1}
     return {"status": "ALL_PINNED_ARTICLES_PUBLIC_VERIFIED", "new_posts": 0,
             "verified_articles": len(prepared),
-            "verified_ai_enhancements": verified_ai}
+            "verified_ai_enhancements": verified_ai,
+            "verified_price_routes": verified_price_routes}
 
 
 def main(argv=None):

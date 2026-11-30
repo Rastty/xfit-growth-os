@@ -107,6 +107,25 @@ class AutonomousEditorialReleaseTests(unittest.TestCase):
         self.assertEqual(reads[1], ("enhance", ai_marker))
         self.assertEqual(reads[2], ("body", edited["content"]["raw"]))
 
+    def test_exact_prior_price_route_is_readonly_reconciled(self):
+        from unittest.mock import patch
+        from scripts.xfit_protein_commerce_routes import PRICE_PANEL, PRICE_HEADING
+        post, marker = self._source_bound_ai_post()
+        original = post["content"]["raw"]
+        post["content"]["raw"] = original.replace(PRICE_HEADING, PRICE_PANEL+"\n"+PRICE_HEADING,1)
+        with patch("scripts.xfit_affiliate_public_audit.read_public_page", return_value=post["content"]["raw"]):
+            result = publish_one(self.prepared, lookup=lambda _: post,
+                writer=lambda *a, **k: self.fail("unexpected write"),
+                public_check=lambda *a: True, ai_public_check=lambda *a, **k: True,
+                body_public_check=lambda *a: True)
+        self.assertEqual(result["new_posts"], 0)
+        self.assertEqual(result["verified_price_routes"], 1)
+        post["content"]["raw"] = post["content"]["raw"].replace("899 Kč","999 Kč")
+        with self.assertRaisesRegex(PublishError,"differs from pinned queue"):
+            publish_one(self.prepared, lookup=lambda _: post,
+                writer=lambda *a, **k: self.fail("unexpected write"),
+                public_check=lambda *a: self.fail("unexpected proof"))
+
     def test_modified_pinned_tail_must_not_be_reconciled(self):
         edited, marker = self._source_bound_ai_post()
         edited["content"]["raw"] = edited["content"]["raw"].replace(
