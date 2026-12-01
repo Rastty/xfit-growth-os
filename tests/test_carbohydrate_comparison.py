@@ -22,6 +22,13 @@ class CarbohydrateTests(unittest.TestCase):
         self.assertEqual(body.count('class="xfit-product-card"'),3)
         self.assertIn("Model 30 g: 4,80 Kč",body)
         self.assertIn("10 × 30 g: 48,00 Kč",body)
+        self.assertIn("Nákup alespoň 1 kg: 200,00 Kč",body)
+        self.assertIn("data-xfit-carb-checkout-min>160,00 Kč",body)
+        self.assertIn("data-xfit-checkout-nav-min=\"true\">160,00 Kč",body)
+        self.assertIn("Balení: 2 · zůstane 0 g",body)
+        from decimal import Decimal
+        from scripts.xfit_carbohydrate_comparison import whole_pack_cost
+        self.assertEqual(whole_pack_cost({"mass":600,"price":Decimal("120")}), (2,Decimal("240"),200))
         self.assertNotIn("mix 1 kg",body)
         with self.assertRaises(PublishError):
             build_document(catalog(a,b,bad),BASE,SAMPLE)

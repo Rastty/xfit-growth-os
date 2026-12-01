@@ -47,6 +47,13 @@ async function main() {
       assert.equal(moneyValue(await tile.locator('[data-xfit-pack-min]').textContent()),Math.min(...packs));
       assert.equal(moneyValue(await tile.locator('[data-xfit-unit-min]').textContent()),Math.min(...units));
       assert.equal(moneyValue(await tile.locator('[data-xfit-portion-min]').textContent()),Math.min(...portions));
+      const costs=(await target.locator('[data-xfit-carb-checkout]').allTextContents()).map(t=>moneyValue(t.split(': ')[1]));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-checkout-nav-min]').textContent()),Math.min(...costs));
+      assert.equal(moneyValue(await target.locator('[data-xfit-carb-checkout-min]').textContent()),Math.min(...costs));
+      const winner=await target.locator('[data-xfit-carb-best-checkout] a').getAttribute('href');
+      const matching=target.locator('a[data-xfit-carbohydrate-compare][href="'+winner+'"]');
+      assert.equal(await matching.count(),1);
+      assert.equal(moneyValue((await matching.locator('[data-xfit-carb-checkout]').textContent()).split(': ')[1]),Math.min(...costs));
     }
     const choices=overviews.locator('a[data-xfit-carbohydrate-compare]');
     assert.equal(await choices.count(),links.length);
@@ -68,6 +75,9 @@ async function main() {
       const mass=Number(rawPack.split('g')[0].replace(/\s/g,''));
       const monthly=moneyValue((await choice.locator('[data-xfit-compare-month]').textContent()).split(':')[1]);
       assert.ok(Math.abs(monthly-moneyValue(pack)*300/mass)<0.011);
+      const n=Math.ceil(1000/mass);
+      assert.ok(Math.abs(moneyValue((await choice.locator('[data-xfit-carb-checkout]').textContent()).split(': ')[1])-moneyValue(pack)*n)<0.011);
+      assert.equal(await choice.locator('[data-xfit-carb-packs]').textContent(),'Balení: '+n+' · zůstane '+(n*mass-1000)+' g');
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -79,7 +89,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/carbohydrate-'+phase+'.png'});
-    console.log(JSON.stringify({state:'CARBOHYDRATE_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,model_cost_verified:true,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'CARBOHYDRATE_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,model_cost_verified:true,whole_pack_checkout_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('CARBOHYDRATE_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').split('\n')[0].slice(0,120));process.exitCode=2;});
