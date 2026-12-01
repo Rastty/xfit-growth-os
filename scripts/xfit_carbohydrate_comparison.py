@@ -104,6 +104,13 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+MODEL_PURCHASE_MASS = 1000
+
+def whole_pack_cost(row):
+    """Same-product package count, cost and remainder for a price-only model."""
+    packs = (MODEL_PURCHASE_MASS + row["mass"] - 1) // row["mass"]
+    return packs, packs * row["price"], packs * row["mass"] - MODEL_PURCHASE_MASS
+
 def category_nav(groups):
     """Show price minima only for the offers visitors can actually see."""
     tiles = []
@@ -114,6 +121,7 @@ def category_nav(groups):
         pack = min(row["price"] for row in rows)
         portion = min((row["price"] * 30 / row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for row in rows)
         unit = min(row["unit_price"] for row in rows)
+        checkout = min(whole_pack_cost(row)[1] for row in rows)
         count = len(rows)
         count_label = "1 nabídka" if count == 1 else str(count) + " nabídky"
         tiles.append(
@@ -123,12 +131,13 @@ def category_nav(groups):
             '<span style="display:block;margin:4px 0;font-size:.9em;">Balení od <strong data-xfit-pack-min="true">' + money(pack) + '</strong></span>'
             '<span style="display:block;font-size:.9em;">100 g od <strong data-xfit-unit-min="true">' + money(unit) + '</strong></span>'
             '<span style="display:block;color:#115e59;">30 g od <strong data-xfit-portion-min="true">' + money(portion) + '</strong></span>'
+            '<span style="display:block;font-size:.9em;">Nákup alespoň 1 kg od <strong data-xfit-checkout-nav-min="true">' + money(checkout) + '</strong></span>'
             '<span style="display:block;margin-top:6px;font-size:.85em;">' + count_label + ' <span aria-hidden="true">→</span></span></a>'
         )
     return ('<nav id="xfit-carbohydrate-nav" class="google-anno-skip" aria-label="Druhy sacharidových prášků" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 8px;"><strong>Vyberte druh sacharidů a porovnejte cenu</strong></p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div>'
-            '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 30 g výrobku není doporučená dávka ani ověřený obsah sacharidů. Ceny bez dopravy; skutečný sklad neověřen.</p></nav>')
+            '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 30 g a nákup alespoň 1 kg jsou pouze cenové scénáře, nikoli doporučená spotřeba ani ověřený obsah sacharidů. Ceny bez dopravy; skutečný sklad neověřen.</p></nav>')
 
 
 def group_overview(rows, kind, start):
@@ -137,6 +146,7 @@ def group_overview(rows, kind, start):
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-carbohydrate-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-carbohydrate-offer-' + str(index) +
@@ -146,12 +156,17 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">30 g: '+money((row["price"]*30/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
             '<span data-xfit-compare-month style="display:block;font-size:.85em;">10 × 30 g: '+money((row["price"]*300/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (spotřebované množství)</span>'
+            '<span data-xfit-carb-checkout style="display:block;font-weight:700;font-size:.9em;">Nákup alespoň 1 kg: '+money(checkout)+'</span>'
+            '<span data-xfit-carb-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], i))
+    best = rows[winner]
     return (
         '<section id="xfit-carbohydrate-compare-' + kind + '" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">10 × 30 g: cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': 10 × 30 g je cena spotřeby; nákup alespoň 1 kg počítá celá balení stejného výrobku. Nejde o dávkování. Bez dopravy.</p>'
+        '<p data-xfit-carb-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 1 kg v této skupině:</strong> <a data-google-vignette="false" href="#xfit-carbohydrate-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-carb-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
