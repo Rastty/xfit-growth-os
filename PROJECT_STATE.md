@@ -1,6 +1,12 @@
-# XFIT — PROJECT_STATE (2026-11-29, TURBO)
+# XFIT — PROJECT_STATE (2026-12-02, TURBO)
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
+
+## TURBO 2.12. — kaše: skutečná útrata za celá balení
+
+- [PR #587](https://github.com/Rastty/xfit-growth-os/pull/587) MERGED `82ea2de875bd201106224ff6d800a648b887f948`, exact-head [CI 46855466235](https://github.com/Rastty/xfit-growth-os/actions/runs/46855466235) SUCCESS po opravě duplicitního dlouhého odstavce (první CI 46855349433 failure, bez WP zápisu). WP #26340: model 1,5 kg suché směsi, cena spotřeby vs. útrata za celá balení stejného výrobku, počet balení, zbytek, přímý odkaz na minimální útratu v každé zobrazené skupině. Bez dopravy/přísad a bez doporučené porce. Ad intents omezeny na rozhodovací prvky. Existující pinned refresh zachovává redakční obsah, affiliate a výběrová pravidla. [Release 46855577484](https://github.com/Rastty/xfit-growth-os/actions/runs/46855577484) IN_PROGRESS při zápisu stavu, aktuálně připraven čerstvý katalog a generovaný obsah; nový WP zápis zatím nepotvrzen. Neopakovat POST; vyhodnotit přesný receipt.
+- Reconciliace předchozích běhů: [PR #582](https://github.com/Rastty/xfit-growth-os/pull/582), [release 46490042867](https://github.com/Rastty/xfit-growth-os/actions/runs/46490042867) SUCCESS, WP #25455 kreatin, 6 karet, live 375/1280 PASS s checkout modelem; [PR #585](https://github.com/Rastty/xfit-growth-os/pull/585), [release 46655885926](https://github.com/Rastty/xfit-growth-os/actions/runs/46655885926) SUCCESS, WP #26387 sacharidy, 7 karet, 1 POST, live 375 PASS s whole-pack modelem. Poslední předchozí [porridge refresh 46598977610](https://github.com/Rastty/xfit-growth-os/actions/runs/46598977610) SUCCESS, WP #26340, 10 karet, live 375 PASS. Tyto starší zápisy nepočítat jako nové výsledky tohoto cyklu.
+- **Další priorita:** po dokončení release zvolit odlišný nákupní záměr podle skutečného katalogu nebo konkrétní existující vstup do poradce. Bez duplicitních URL nebo dalšího obecného článku. Správná XFIT GSC/GA4, Affial approved/paid a druhý schválený prodejce zůstávají nedoloženy; konverze a výnos UNKNOWN.
 
 ## HOTOVO / OVĚŘENO — TURBO 30.11. (whey: skutečná útrata za balení)
 
