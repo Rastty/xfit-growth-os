@@ -136,10 +136,16 @@ def category_nav(groups):
             '<span style="display:block;color:#115e59;">50 g od <strong data-xfit-portion-min="true">' + money(portion) + '</strong></span>'
             '<span style="display:block;margin-top:6px;font-size:.85em;">' + count_label + ' <span aria-hidden="true">→</span></span></a>'
         )
-    return ('<nav id="xfit-porridge-nav" aria-label="Druhy kaší" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+    return ('<nav id="xfit-porridge-nav" class="google-anno-skip" aria-label="Druhy kaší" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 8px;"><strong>Vyberte surovinu a porovnejte rozpočet na snídani</strong></p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div>'
             '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 50 g suché směsi bez mléka, ovoce a dopravy. Skutečný sklad není potvrzen. Máte-li doma vhodné vločky, nic dalšího kupovat nemusíte.</p></nav>')
+
+
+def whole_pack_cost(row):
+    """Fixed 1.5 kg consumption model; repeat the same displayed package."""
+    packs = (1500 + row["mass"] - 1) // row["mass"]
+    return packs, row["price"] * packs, packs * row["mass"] - 1500
 
 
 def group_overview(rows, kind, start):
@@ -148,6 +154,7 @@ def group_overview(rows, kind, start):
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-porridge-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-porridge-offer-' + str(index) +
@@ -157,12 +164,17 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">50 g: '+money((row["price"]*50/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
             '<span data-xfit-compare-month style="display:block;font-size:.85em;">30 × 50 g: '+money((row["price"]*1500/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (spotřebované množství)</span>'
+            '<span data-xfit-porridge-checkout style="display:block;font-weight:700;font-size:.9em;">Nákup alespoň 1,5 kg: '+money(checkout)+'</span>'
+            '<span data-xfit-porridge-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], i))
+    best = rows[winner]
     return (
-        '<section id="xfit-porridge-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-porridge-compare-' + kind + '" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">30 × 50 g: cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': 30 × 50 g je model ceny spotřeby; nákup alespoň 1,5 kg počítá celá balení stejného výrobku. Není to doporučená porce. Bez dopravy a dalších surovin.</p>'
+        '<p data-xfit-porridge-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 1,5 kg v této skupině:</strong> <a data-google-vignette="false" href="#xfit-porridge-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-porridge-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
@@ -186,7 +198,7 @@ def build_document(catalog, base, sample):
         parts += ['<h2 id="xfit-porridge-'+kind+'">'+heading+' – katalogové nabídky</h2>',
                   '<p>Porovnejte cenu stejné hmotnosti suchého výrobku a ověřte jeho složení. Samostatnou skupinu proteinových směsí nehodnotíme jako výživově lepší.</p>' if kind=="protein" else '<p>Porovnejte cenu a velikost balení; ověřte skutečnou hlavní surovinu a způsob přípravy.</p>']
         selected = groups[kind][:3]
-        parts += [group_overview(selected, kind, n+1), '<div class="xfit-porridge-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
+        parts += [group_overview(selected, kind, n+1), '<div class="xfit-porridge-card-grid google-anno-skip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
         for item in selected:
             n+=1
             title=html.escape(item["title"])

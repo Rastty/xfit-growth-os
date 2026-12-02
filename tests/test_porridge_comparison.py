@@ -1,5 +1,5 @@
 import unittest
-from scripts.xfit_porridge_comparison import porridge_kind, shortlist, build_document
+from scripts.xfit_porridge_comparison import porridge_kind, shortlist, build_document, whole_pack_cost
 from scripts.wp_publish import PublishError
 from test_equipment_comparison import item
 from test_plant_comparison import BASE,SAMPLE,catalog
@@ -35,3 +35,16 @@ class PorridgeTests(unittest.TestCase):
         self.assertIn('30 × 50 g: 240,00 Kč',body)
         self.assertIn('href="#xfit-porridge-compare-rice"',body)
         self.assertNotIn('data-xfit-porridge-kind="oat"',body)
+
+    def test_whole_pack_checkout_can_reverse_unit_price_ranking(self):
+        a=item(1,"Instantní rýžová kaše 1 kg",160,category="Snídaňové kaše")
+        b=item(2,"Instantní rýžová kaše 500 g",100,category="Snídaňové kaše")
+        groups=shortlist(catalog(a,b),BASE,SAMPLE)
+        self.assertEqual(whole_pack_cost(groups["rice"][0]), (2,320,500))
+        self.assertEqual(whole_pack_cost(groups["rice"][1]), (3,300,0))
+        body=build_document(catalog(a,b),BASE,SAMPLE)["content"]
+        self.assertIn('Nákup alespoň 1,5 kg: 320,00 Kč',body)
+        self.assertIn('Nákup alespoň 1,5 kg: 300,00 Kč',body)
+        self.assertIn('data-xfit-porridge-checkout-min>300,00 Kč',body)
+        self.assertIn('href="#xfit-porridge-offer-2">Instantní rýžová kaše 500 g',body)
+        self.assertEqual(whole_pack_cost({"mass":2000,"price":250}),(1,250,500))
