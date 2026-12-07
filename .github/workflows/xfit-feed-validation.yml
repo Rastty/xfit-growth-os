@@ -79,17 +79,26 @@ jobs:
             "oats":r"\b(ovesn\w* vlock\w*|ovsene vlocky|oat flakes|rolled oats)\b",
             "nut_butter":r"\b(arasidov\w* masl\w*|mandlov\w* masl\w*|peanut butter|almond butter|kesu masl\w*)\b",
           }
+          # Category-level discovery only: a candidate is not an eligible offer.
+          food_categories={"spices":"koreni","teas":"caje","gluten_free_foods":"bezlepkove potraviny"}
+          food_groups=defaultdict(set);food_rows=Counter()
           groups=defaultdict(set);rows=Counter();cats=Counter()
           for o in data["products"]:
               if o.get("merchant")!="NaMaximum.cz" or not catalog_identity_matches_url(o.get("id"),o.get("source_url")): continue
               if delivery_state(o) not in {"feed_stocked","up_to_week","unknown"}: continue
               cats[o.get("category") or ""]+=1
               title=folded(o["title"])
+              category=folded(o.get("category") or "")
+              for key,expected in food_categories.items():
+                  if category.strip()==expected:
+                      food_rows[key]+=1
+                      food_groups[key].add(urlsplit(o["source_url"]).path.rstrip("/"))
               for k,p in patterns.items():
                   if re.search(p,title):
                       groups[k].add(urlsplit(o["source_url"]).path.rstrip("/"))
                       rows[k]+=1
           print(json.dumps({"state":"FIFTH_LANE_SCREEN","eligible_category_counts":cats.most_common(45),"groups":{k:{"rows":rows[k],"families":len(groups[k])} for k in patterns},"wordpress_writes":0,"merchant_clicks":0,"source_only":True},ensure_ascii=False))
+          print(json.dumps({"state":"FOOD_CATEGORY_DISCOVERY","categories":{k:{"rows":food_rows[k],"families":len(food_groups[k])} for k in food_categories},"source_only":True,"publication_eligible":"UNKNOWN","wordpress_writes":0},ensure_ascii=False))
           PY
       - name: Preserve redacted validation artifacts
         uses: actions/upload-artifact@v4
