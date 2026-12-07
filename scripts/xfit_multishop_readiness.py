@@ -11,7 +11,7 @@ import sys
 
 from scripts.xfit_catalog_retrieval import verified_catalog_fetch_time
 from scripts.xfit_select import folded, matches_kind, mass_grams
-from scripts.xfit_equipment_comparison import equipment_kind
+from scripts.xfit_equipment_comparison import equipment_kind, GROUPS as EQUIPMENT_GROUPS
 from scripts.xfit_feed_ingest import catalog_identity_matches_url
 from scripts.xfit_availability import delivery_state
 from scripts.xfit_public_feed_parity import _cents
@@ -19,7 +19,7 @@ from scripts.wp_publish import PublishError
 
 CATALOG = Path("reports/private-greenmedical-catalog.json")
 REPORT = Path("reports/xfit-multishop-source-readiness.json")
-SCOPES = ("all", "creatine", "whey", "plant_protein", "equipment_mat", "equipment_band")
+SCOPES = ("all", "creatine", "whey", "plant_protein") + tuple("equipment_" + kind for kind in EQUIPMENT_GROUPS)
 
 
 def valid_gtin(value):

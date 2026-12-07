@@ -70,5 +70,27 @@ class MultiShopReadinessTests(unittest.TestCase):
         out = profile(fixture(row, dict(row, ean=gtin("859123456787"))), now=NOW)
         self.assertEqual(out["scopes"]["all"]["ambiguous_gtin_or_source_id"], 2)
 
+    def test_all_equipment_families_have_readiness_buckets(self):
+        from scripts.xfit_equipment_comparison import GROUPS, equipment_kind
+        fixtures = (
+            ("Fitball 65 cm", "Pomůcky pro cvičení", "ball"),
+            ("Masážní sada Muscle Ball and Roller Set", "Pomůcky pro cvičení", "massage"),
+            ("Fitness rukavice", "Pásky, trhačky, rukavice, bandáže", "glove"),
+            ("Fitness opasek", "Pásky, trhačky, rukavice, bandáže", "belt"),
+            ("Trhačky", "Pásky, trhačky, rukavice, bandáže", "strap"),
+        )
+        rows = []
+        for i, (title, category, kind) in enumerate(fixtures, 30):
+            row = source(gear_item(i,title,399,category=category,path=kind),gtin(str(859123456700+i)))
+            self.assertEqual(equipment_kind(row),kind)
+            rows.append(row)
+        report = profile(fixture(*rows),now=NOW)
+        self.assertEqual(report["scopes"]["all"]["source_rows"],5)
+        for kind in GROUPS:
+            self.assertIn("equipment_"+kind,report["scopes"])
+        for _,_,kind in fixtures:
+            self.assertEqual(report["scopes"]["equipment_"+kind]["source_rows"],1)
+        self.assertFalse(report["price_comparison_publish_ready"])
+
 if __name__ == "__main__":
     unittest.main()
