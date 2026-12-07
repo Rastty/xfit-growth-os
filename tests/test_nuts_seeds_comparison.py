@@ -1,5 +1,5 @@
 import unittest
-from scripts.xfit_nuts_seeds_comparison import nuts_seeds_kind, shortlist, build_document
+from scripts.xfit_nuts_seeds_comparison import nuts_seeds_kind, shortlist, build_document, whole_pack_cost
 from scripts.wp_publish import PublishError
 from test_equipment_comparison import item
 from test_plant_comparison import BASE,SAMPLE,catalog
@@ -40,3 +40,18 @@ class NutsSeedsTests(unittest.TestCase):
         self.assertIn('role="group" aria-label="Semínka"',body)
         self.assertIn('href="#xfit-nuts-compare-chia"',body)
         self.assertNotIn('data-xfit-nuts-kind="pumpkin"',body)
+
+    def test_recipe_checkout_reverses_unit_price_ranking(self):
+        a=item(1,"Mandle Natural 500 g",150,category="Ořechy a semínka")
+        b=item(2,"Mandle Natural 200 g",65,category="Ořechy a semínka")
+        groups=shortlist(catalog(a,b),BASE,SAMPLE)
+        self.assertEqual(whole_pack_cost(groups["almond"][0]), (1,150,200))
+        self.assertEqual(whole_pack_cost(groups["almond"][1]), (2,130,100))
+        body=build_document(catalog(a,b),BASE,SAMPLE)["content"]
+        self.assertIn("300 g spotřeby: 90,00 Kč",body)
+        self.assertIn("Nákup alespoň 300 g: 150,00 Kč",body)
+        self.assertIn("Nákup alespoň 300 g: 130,00 Kč",body)
+        self.assertIn("Balení: 2 · zůstane 100 g",body)
+        self.assertIn('data-xfit-recipe-min>130,00 Kč',body)
+        self.assertIn('href="#xfit-nuts-offer-2">Mandle Natural 200 g',body)
+        self.assertEqual(whole_pack_cost({"mass":300,"price":90}),(1,90,0))
