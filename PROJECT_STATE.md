@@ -1,6 +1,12 @@
-# XFIT — PROJECT_STATE (2026-12-02, TURBO)
+# XFIT — PROJECT_STATE (2026-12-07, TURBO)
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
+
+## TURBO 7.12. — ořechy a semínka: skutečný rozpočet na recept
+
+- Reconciliace: [porridge release 46855577484](https://github.com/Rastty/xfit-growth-os/actions/runs/46855577484) SUCCESS, WP #26340, 1 content-only POST, 10 karet, immutable backup, live 375 PASS s whole_pack_checkout_verified=true. Veřejná stránka 7.12. potvrzuje model spotřeby a nákupu 1,5 kg. Nejde o nový zápis tohoto cyklu.
+- [PR #598](https://github.com/Rastty/xfit-growth-os/pull/598) MERGED `9c6eb966d6d7752fa56091f271806a501515c870`, exact-head [CI 47905553335](https://github.com/Rastty/xfit-growth-os/actions/runs/47905553335) SUCCESS. WP #26342: model 300 g (30 přídavků po 10 g, nikoli dávkování), poměrná cena spotřeby vs. útrata za celá balení stejné varianty, počet balení, zbytek a odkaz na minimální útratu v každém zobrazeném druhu. Zachován stávající výběr, affiliate odkazy, editorial source a pinned daily writer. Před změnou veřejná stránka měla 8 nabídek v 7 skupinách a datum načtení 6.12. Nový produkční zápis zatím nepotvrzen, neprovádět opakovaný POST; vyhodnotit push workflow merge commitu.
+- Další priorita: po ověření release jiný nákupní záměr podle skutečného katalogu nebo relevantní interní vstupy, bez duplicitních URL. GSC/GA4/Affial skutečný ekonomický dopad UNKNOWN, druhý schválený prodejce nedoložen. Žádná nová Core nominace (existující vzor).
 
 ## TURBO 2.12. — kaše: skutečná útrata za celá balení
 
