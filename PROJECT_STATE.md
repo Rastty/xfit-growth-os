@@ -2,6 +2,12 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 7.12. — hlavní rozcestník: rozhodování podle skutečné útraty
+
+- [PR #599](https://github.com/Rastty/xfit-growth-os/pull/599) MERGED `89ecb4071dd319a2711b22326846261861eee373`, exact-head [CI 47906640208](https://github.com/Rastty/xfit-growth-os/actions/runs/47906640208) SUCCESS. WP #25458: zřetelně oddělené snídaně/svačiny, vaření/pečení/sportovní sacharidy a praktické pomůcky; třístupňové rozhodování podle zásob, spotřeby a nákupní útraty; odkazy na ověřené modely 1,5 kg kaší, 300 g ořechů a 1 kg sacharidů. Zachováno všech 16 původních cest, pořadí, redakční obsah mimo blok a metadata. Bez nové URL. [Release 47906757061](https://github.com/Rastty/xfit-growth-os/actions/runs/47906757061) IN_PROGRESS, nový WP zápis zatím nepotvrzen. Neopakovat POST.
+- Kontrola existujících receptů #11047 a rýžové kaše: již mají relevantní odkazy na ořechy, nezdvojovat. Externí web index ještě vrací starší ořechový blok, zatímco přesný runner receipt 47905665057 potvrdil nový obsah a mobilní QA. Nezaměňovat web index za nový POST.
+- Další priorita: nový odlišný nízkorizikový nákupní záměr podle katalogu, nikoli další duplicitní UX revize. Druhý prodejce a výnos stále nedoloženy. Bez nové Core nominace (stávající source-bound vzor).
+
 ## TURBO 7.12. — ořechy a semínka: skutečný rozpočet na recept
 
 - Reconciliace: [porridge release 46855577484](https://github.com/Rastty/xfit-growth-os/actions/runs/46855577484) SUCCESS, WP #26340, 1 content-only POST, 10 karet, immutable backup, live 375 PASS s whole_pack_checkout_verified=true. Veřejná stránka 7.12. potvrzuje model spotřeby a nákupu 1,5 kg. Nejde o nový zápis tohoto cyklu.
