@@ -49,6 +49,8 @@ def spice_kind(row):
         return None
     if re.search(r"\b(?:extrakt\w*|extract\w*|kapsl\w*|tablet\w*|tobolk\w*|kurkumin\w*|piperin\w*|olej\w*|oil|smes\w*|mix|blend|set|balicek|multipack|vzorek|sample|kandovan\w*|cukr\w*|slazen\w*|solen\w*|aroma\w*|caj\w*|cernusk\w*|cerny kmin|\d+\s*ks)\b", title):
         return None
+    if re.search(r"\bpaprik\w*\b", title) and sum(bool(re.search(p,title)) for p in (r"\bsladk\w*\b",r"\buzen\w*\b",r"\bpaliv\w*\b")) > 1:
+        return None
     patterns = {
         "pepper_whole": r"\b(?:cerny pepr cely|black pepper whole)\b",
         "pepper_ground": r"\b(?:cerny pepr mlety|ground black pepper)\b",
