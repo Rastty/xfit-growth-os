@@ -157,9 +157,17 @@ def category_nav(groups):
         if tiles:
             sections.append('<div role="group" aria-label="' + label + '"><p style="margin:12px 0 6px;"><strong>' + label + '</strong></p>'
                 '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div></div>')
-    return ('<nav id="xfit-nuts-nav" aria-label="Druhy ořechů a semínek" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:10px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+    return ('<nav id="xfit-nuts-nav" class="google-anno-skip" aria-label="Druhy ořechů a semínek" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:10px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0;"><strong>Vyberte surovinu a rozpočet na recept</strong></p>' + ''.join(sections) +
             '<p style="margin:10px 0 0;font-size:.9em;">Minima jsou ze zobrazených nabídek a nemusí patřit stejnému výrobku. Model 10 g je přísada do receptu, nikoli doporučená dávka. Ceny z jednoho obchodu bez dopravy; skutečný sklad není potvrzen.</p></nav>')
+
+
+RECIPE_MASS = 300
+
+def whole_pack_cost(row):
+    """Cost of buying at least 300 g of a single displayed variant."""
+    packs = (RECIPE_MASS + row["mass"] - 1) // row["mass"]
+    return packs, packs * row["price"], packs * row["mass"] - RECIPE_MASS
 
 
 def group_overview(rows, kind, start):
@@ -168,6 +176,7 @@ def group_overview(rows, kind, start):
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-nuts-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-nuts-offer-' + str(index) +
@@ -177,12 +186,18 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">10 g: '+money((row["price"]*10/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
             '<span data-xfit-compare-yield style="display:block;font-size:.85em;">Celých přídavků po 10 g: '+str(row["mass"]//10)+'</span>'
+            '<span data-xfit-recipe-consumption style="display:block;font-size:.85em;">300 g spotřeby: '+money((row["price"]*RECIPE_MASS/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
+            '<strong data-xfit-recipe-checkout style="display:block;font-size:.9em;">Nákup alespoň 300 g: '+money(checkout)+'</strong>'
+            '<span data-xfit-recipe-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], i))
+    best = rows[winner]
     return (
-        '<section id="xfit-nuts-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
+        '<section id="xfit-nuts-compare-' + kind + '" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 g. Ceny bez dopravy a poplatků.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">'+GROUPS[kind]+': model 30 přídavků po 10 g, nikoli doporučená dávka. Spotřeba je poměrná cena; nákup počítá celá balení stejné varianty bez dopravy a dalších surovin.</p>'
+        '<p data-xfit-recipe-best style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 300 g:</strong> <a data-google-vignette="false" href="#xfit-nuts-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-recipe-min>'+money(whole_pack_cost(best)[1])+'</strong>. Pouze ze zobrazených variant tohoto druhu; ověřte složení.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
@@ -206,7 +221,7 @@ def build_document(catalog, base, sample):
         parts += ['<h2 id="xfit-nuts-'+kind+'">'+heading+' – katalogové nabídky</h2>',
                   '<p>Porovnejte gramáž a cenu; ověřte způsob zpracování, přidanou sůl, ochucení a složení konkrétní varianty.</p>']
         selected = groups[kind][:3]
-        parts += [group_overview(selected, kind, n+1), '<div class="xfit-nuts-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
+        parts += [group_overview(selected, kind, n+1), '<div class="xfit-nuts-card-grid google-anno-skip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
         for item in selected:
             n+=1
             title=html.escape(item["title"])

@@ -52,7 +52,27 @@ async function main() {
     const choices=overviews.locator('a[data-xfit-nuts-compare]');
     assert.equal(await choices.count(),links.length);
     const normal=t=>t.replace(/\s+/gu,' ').trim();
-    for(let i=0;i<await overviews.count();i++) assert.equal(await overviews.nth(i).evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+    for(const overview of await overviews.all()){
+      assert.equal(await overview.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+      const amounts=[];
+      for(const choice of await overview.locator('a[data-xfit-nuts-compare]').all()){
+        const raw=normal(await choice.locator('[data-xfit-compare-pack]').textContent());
+        const mass=Number(raw.split('g')[0].replace(/\s/g,''));
+        const price=moneyValue(raw.split('·')[1].split('za balení')[0]);
+        const packs=Math.ceil(300/mass);
+        const checkout=moneyValue((await choice.locator('[data-xfit-recipe-checkout]').textContent()).split(':')[1]);
+        const consumed=moneyValue((await choice.locator('[data-xfit-recipe-consumption]').textContent()).split(':')[1]);
+        assert.ok(Math.abs(checkout-packs*price)<0.011);
+        assert.ok(Math.abs(consumed-300*price/mass)<0.011);
+        assert.equal(normal(await choice.locator('[data-xfit-recipe-packs]').textContent()),'Balení: '+packs+' · zůstane '+(packs*mass-300)+' g');
+        amounts.push({checkout,href:await choice.getAttribute('href')});
+      }
+      const best=overview.locator('[data-xfit-recipe-best]');
+      assert.equal(await best.count(),1);
+      const min=Math.min(...amounts.map(x=>x.checkout));
+      assert.equal(moneyValue(await best.locator('[data-xfit-recipe-min]').textContent()),min);
+      assert.ok(amounts.filter(x=>x.checkout===min).map(x=>x.href).includes(await best.locator('a').getAttribute('href')));
+    }
     for(let i=0;i<links.length;i++){
       const c=cards.nth(i);
       const choice=choices.nth(i);
@@ -80,7 +100,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/nuts_seeds-'+phase+'.png'});
-    console.log(JSON.stringify({state:'NUTS_SEEDS_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,recipe_yield_verified:true,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'NUTS_SEEDS_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,recipe_yield_verified:true,whole_pack_checkout_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('NUTS_SEEDS_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').split('\n')[0].slice(0,120));process.exitCode=2;});
