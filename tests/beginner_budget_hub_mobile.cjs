@@ -20,6 +20,7 @@ const routes=['https://xfit.cz/jaky-typ-proteinu-si-vybrat-pro-pripravu-proteino
     assert.equal(await original.count(),1);
     assert.equal(await original.locator('a').count(),6);
     assert.ok((await original.locator('a').first().textContent()).includes('bez nákupu'));
+    const normalize=t=>t.replace(/\s+/gu,' ').trim();
     const nav=page.locator('#xfit-dalsi-nabidky-20261127');
     assert.equal(await nav.count(),1);
     assert.deepEqual(await nav.locator('a').evaluateAll(xs=>xs.map(a=>a.getAttribute('href'))),routes);
@@ -29,11 +30,11 @@ const routes=['https://xfit.cz/jaky-typ-proteinu-si-vybrat-pro-pripravu-proteino
     }
     assert.equal(await nav.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
     assert.equal(await nav.locator('h2').textContent(),'Fitness jídlo, snídaně a svačiny');
-    assert.deepEqual(await nav.locator('h3').allTextContents(),['Snídaně a svačiny','Vaření, pečení a sportovní sacharidy','Praktické pomůcky a oblečení']);
+    assert.deepEqual((await nav.locator('h3').allTextContents()).map(normalize),['Snídaně a svačiny','Vaření, pečení a sportovní sacharidy','Praktické pomůcky a oblečení']);
     assert.equal(await nav.locator('[data-xfit-budget-hub="20261207"]').count(),1);
-    assert.ok((await nav.locator('a').nth(1).textContent()).includes('nákup alespoň 1,5 kg'));
-    assert.ok((await nav.locator('a').nth(3).textContent()).includes('nákup alespoň 300 g'));
-    assert.ok((await nav.locator('a').nth(5).textContent()).includes('nákup alespoň 1 kg'));
+    assert.ok(normalize(await nav.locator('a').nth(1).textContent()).includes('nákup alespoň 1,5 kg'));
+    assert.ok(normalize(await nav.locator('a').nth(3).textContent()).includes('nákup alespoň 300 g'));
+    assert.ok(normalize(await nav.locator('a').nth(5).textContent()).includes('nákup alespoň 1 kg'));
     await nav.locator('a').first().focus();
     assert.equal(await nav.locator('a').first().evaluate(a=>document.activeElement===a),true);
     fs.mkdirSync('reports/browser-qa',{recursive:true});
