@@ -62,7 +62,12 @@ def apply():
     except (PublishError,OSError,ValueError,TypeError) as exc:
         print(json.dumps({"state":"TEA_BREAKFAST_WRITE_DIAGNOSTIC","classification":classify_wp_write_failure(exc),"post_attempts":1}))
     after=read()
-    if after["content"]["raw"]!=new or stable_metadata(after)!=stable_metadata(before):
+    actual=after["content"]["raw"]
+    metadata_same=stable_metadata(after)==stable_metadata(before)
+    if actual!=new or not metadata_same:
+        print(json.dumps({"state":"TEA_BREAKFAST_POST_READBACK_MISMATCH","post_id":POST_ID,
+                          "body_state":"unchanged" if actual==before["content"]["raw"] else ("exact" if actual==new else "changed"),
+                          "metadata_preserved":metadata_same,"post_attempts":1}))
         raise PublishError("Exact source and metadata not verified; no retry")
     verify_public(URL,TITLE,after["content"]["rendered"])
     print(json.dumps({"state":"PUBLIC_TEA_BREAKFAST_HANDOFF_VERIFIED","post_id":POST_ID,"url":URL,"target":TARGET,"posts_changed":1,"post_attempts":1,"public_site_modified":True,"new_posts":0}))

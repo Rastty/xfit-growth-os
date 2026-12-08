@@ -1,5 +1,7 @@
 name: XFIT Tea Breakfast Handoff
+# Release alone: shared writer group retains only one pending workflow.
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
