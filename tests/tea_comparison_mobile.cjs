@@ -67,6 +67,10 @@ async function main() {
       const mass=Number(rawPack.split('g')[0].replace(/\s/g,''));
       const monthly=moneyValue((await choice.locator('[data-xfit-compare-month]').textContent()).split(':')[1]);
       assert.ok(Math.abs(monthly-moneyValue(pack)*20/mass)<0.011);
+      const packs=Math.ceil(100/mass);
+      const checkout=moneyValue((await choice.locator('[data-xfit-tea-checkout]').textContent()).split(':')[1]);
+      assert.ok(Math.abs(checkout-moneyValue(pack)*packs)<0.011);
+      assert.equal(normal(await choice.locator('[data-xfit-tea-packs]').textContent()),'Balení: '+packs+' · zůstane '+(packs*mass-100)+' g');
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -75,10 +79,19 @@ async function main() {
       const overflow=await c.evaluate(el=>el.scrollWidth>el.clientWidth+2);
       assert.equal(overflow,false,'Card horizontal overflow');
     }
+    for(const overview of await overviews.all()){
+      const offers=overview.locator('a[data-xfit-tea-compare]');
+      const prices=(await offers.locator('[data-xfit-tea-checkout]').allTextContents()).map(t=>moneyValue(t.split(':')[1]));
+      const minimum=moneyValue(await overview.locator('[data-xfit-tea-checkout-min]').textContent());
+      assert.equal(minimum,Math.min(...prices));
+      const winner=await overview.locator('[data-xfit-tea-best-checkout] a').getAttribute('href');
+      const index=(await offers.evaluateAll(xs=>xs.map(a=>a.getAttribute('href')))).indexOf(winner);
+      assert.ok(index>=0&&prices[index]===minimum);
+    }
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/tea-'+phase+'.png'});
-    console.log(JSON.stringify({state:'TEA_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,model_cost_verified:true,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'TEA_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,model_cost_verified:true,whole_pack_checkout_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('TEA_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').split('\n')[0].slice(0,120));process.exitCode=2;});
