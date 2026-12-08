@@ -1,5 +1,6 @@
 import unittest
-from scripts.xfit_flour_comparison import flour_kind, build_document
+from decimal import Decimal
+from scripts.xfit_flour_comparison import flour_kind, build_document, whole_pack_cost
 from scripts.wp_publish import PublishError
 from test_equipment_comparison import item
 from test_plant_comparison import BASE,SAMPLE,catalog
@@ -21,3 +22,10 @@ class FlourTests(unittest.TestCase):
         self.assertIn("10 × 50 g: 150,00 Kč",body)
         with self.assertRaises(PublishError):
             build_document(catalog(a),BASE,SAMPLE)
+
+    def test_expanded_exact_families_and_checkout(self):
+        for title,kind in (("Cizrnová mouka hladká 500 g","chickpea"),("Lněná mouka hnědá 1 kg","flax"),("Dýňová mouka 250 g","pumpkin")):
+            self.assertEqual(flour_kind(item(1,title,100,category="Mouky")),kind)
+        self.assertIsNone(flour_kind(item(1,"Cizrnová lněná mouka 500 g",100,category="Mouky")))
+        self.assertIsNone(flour_kind(item(1,"Dýňová mouka směs 500 g",100,category="Mouky")))
+        self.assertEqual(whole_pack_cost({"mass":300,"price":Decimal("89.90")}), (2,Decimal("179.80"),100))
