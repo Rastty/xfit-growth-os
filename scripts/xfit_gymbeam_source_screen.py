@@ -113,9 +113,10 @@ def profile(data):
             continue
         # The approved Czech VAT contract is prerequisite; explicit foreign
         # currency markers invalidate a row even if a number parses.
+        currency_fields = [child for child in item if local(child.tag) == "CURRENCY"]
         currency = single(item, "CURRENCY")
         price = _cents(single(item, "PRICE_VAT"))
-        price_ok = price is not None and price <= 100000000 and currency in ("", "CZK")
+        price_ok = price is not None and price <= 100000000 and (not currency_fields or (len(currency_fields) == 1 and currency == "CZK"))
         code = single(item, "EAN")
         brand = explicit_brand(single(item, "MANUFACTURER"))
         valid = valid_gtin(code)
