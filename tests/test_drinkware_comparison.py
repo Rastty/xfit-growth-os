@@ -46,3 +46,12 @@ class DrinkwareTests(unittest.TestCase):
         self.assertNotIn('Whey Protein Bar',body)
         self.assertEqual(body.count('class="xfit-product-card"'),3)
         self.assertEqual(body.count('rel="sponsored nofollow noopener noreferrer"'),3)
+
+    def test_same_pack_covers_both_scenarios_without_duplicate_editorial_paragraph(self):
+        rows=catalog(row(1,"Shaker A",75),row(2,"Šejkr B",119),row(3,"Láhev C",90),
+                     row(4,"Whey Protein 1 kg",360,category="Syrovátkové proteiny"))
+        doc=build_document(rows,BASE,SAMPLE)
+        self.assertEqual(doc["content"].count('data-xfit-starter-total>435,00 Kč'),2)
+        self.assertIn("Výdaj pro 5 příprav",doc["content"])
+        self.assertIn("Výdaj pro 30 příprav",doc["content"])
+        self.assertTrue(check_document(doc,commercial=True)["passed"])
