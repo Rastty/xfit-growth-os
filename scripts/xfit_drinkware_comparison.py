@@ -14,7 +14,7 @@ from scripts.xfit_creatine_guide import build_tracked_url, safe_image
 from scripts.xfit_catalog_retrieval import verified_catalog_fetch_time, catalog_retrieval_notice
 from scripts.xfit_budget_choices import money
 from scripts.xfit_availability import delivery_state, delivery_note
-from scripts.xfit_editorial_gate import check_document
+from scripts.xfit_editorial_gate import check_document, EditorialError
 from scripts.wp_publish import (
     MARKER, PublishError, normalized_base, wp_request, validate_document,
     publish, verify_public, editorial_links, article_visible,
@@ -180,7 +180,7 @@ def starter_budget(groups, catalog, base, sample):
         scenarios.append('<details data-xfit-starter-scenario="'+str(n)+'" data-powder-price="'+str(price)+'" data-powder-mass="'+str(mass)+'" data-shaker-price="'+str(shaker["price"])+'" style="border:1px solid #b9d1c8;border-radius:10px;padding:12px;margin:10px 0;background:#fff;">'
             '<summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:8px 0;font-weight:700;color:#115e59;">'+str(n)+' příprav · první nákup '+money(cost+shaker["price"])+'</summary>'
             '<p>'+str(needed)+' g prášku = '+str(packs)+' celých balení. Zůstane <span data-xfit-starter-left>'+str(packs*mass-needed)+'</span> g; cena spotřeby <strong data-xfit-starter-use>'+money(consumed)+'</strong>.</p>'
-            '<p>Pokud máte nádobu: <strong data-xfit-starter-powder>'+money(cost)+'</strong>. Pokud potřebujete obojí: <strong data-xfit-starter-total>'+money(cost+shaker["price"])+'</strong>. Pokud máte prášek a potřebujete jen nádobu: '+money(shaker["price"])+'. Máte-li obojí, pořizovací výdaj je 0 Kč.</p></details>')
+            '<p>Výdaj pro '+str(n)+' příprav: pokud máte nádobu, <strong data-xfit-starter-powder>'+money(cost)+'</strong>. Pokud potřebujete obojí: <strong data-xfit-starter-total>'+money(cost+shaker["price"])+'</strong>. Pokud máte prášek a potřebujete jen nádobu: '+money(shaker["price"])+'. Máte-li obojí, pořizovací výdaj je 0 Kč.</p></details>')
     return ('<section '+START_BUDGET_MARKER+' class="google-anno-skip" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;overflow-wrap:anywhere;scroll-margin-top:100px;">'
         '<h3>První nákup versus další přípravy</h3><p>Ilustrační množství 30 g prášku na přípravu, nikoli doporučená dávka. Model používá aktuální katalog NaMaximum.cz: nejlevnější jednotlivé způsobilé balení syrovátkového prášku (alespoň 500 g, do 2 000 Kč) a nejlevnější zobrazenou nabídku šejkru. Nejde o nejlepší kvalitu ani nejlevnější kombinaci pro každý objem spotřeby. Prášek není povinný; syrovátka není vhodná při alergii na mléčnou bílkovinu.</p>'
         '<p><strong>Modelový prášek:</strong> '+html.escape(powder["title"])+' · '+str(mass)+' g za '+money(price)+'. <strong>Modelová nádoba:</strong> '+html.escape(shaker["title"])+' · '+money(shaker["price"])+'.</p>'
@@ -245,7 +245,20 @@ def prepare():
     print(json.dumps({"state": "DRINKWARE_SOURCE_COVERAGE", "eligible_families":
                       {kind: len(rows) for kind, rows in groups.items()},
                       "actual_stock_verified": False, "wordpress_writes": 0}))
-    doc = build_document(catalog, base, sample)
+    try:
+        doc = build_document(catalog, base, sample)
+    except EditorialError as exc:
+        # Only allowlisted constant reasons, never untrusted source data.
+        reasons = {
+            "Duplicated long paragraphs": "DUPLICATED_PARAGRAPH",
+            "Exact repeated heading; likely boilerplate content": "DUPLICATED_HEADING",
+            "Missing structured H2 sections": "MISSING_H2",
+            "Product/editorial image missing alt text": "MISSING_IMAGE_ALT",
+            "Commercial article has no tracked real merchant links": "MISSING_TRACKED_LINK",
+            "No recognizable independent scientific/public-health source": "MISSING_EVIDENCE",
+        }
+        print(json.dumps({"state":"DRINKWARE_EDITORIAL_BLOCKED","reason":reasons.get(str(exc),"OTHER"),"wordpress_writes":0}))
+        raise
     PREPARED.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({"state": "DRINKWARE_COMPARISON_PREPARED", "cards": check_document(doc)["product_cards"],
                       "wordpress_writes": 0}))
