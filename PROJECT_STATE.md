@@ -2,10 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — historický HIIT článek
+
+- [PR #621](https://github.com/Rastty/xfit-growth-os/pull/621) OPEN: existující https://xfit.cz/proc-je-hiit-takovy-hit/ (2015; veřejně nalezený text s nedoloženými garancemi výsledků), šest přesně vymezených korekcí původních vět, 1800+ word gate nový praktický návod, volba úrovně, modelové délky lekce 22/23 min, plán týdne, no-buy, bezpečnost a 2 relevantní odkazy na existující návody/pomůcky. CDC, PubMed 38760916 (2024), Cochrane 41810896 (2026) ověřeny ve veřejných zdrojích. Zachována původní média, odkazy, metadata a ostatní raw mimo korekce; fail closed při nesouladu skutečného zdroje, nový immutable snapshot, jediný POST, exact public readback a mobilní UX. WordPress ID, CI a produkce zatím nepotvrzeny. Přímé web otevření originálu selhalo, vyhledávací výpis dostupný; produkční autentizovaný source guard rozhodne.
+- Priorita: ověřit #621 CI/release, další organické vstupy dle skutečných dat. GSC/GA4/Affial výnos UNKNOWN.
+
 ## TURBO 8.12. — tři cenové rozhodovací minima ořechových másel
 
-- [PR #620](https://github.com/Rastty/xfit-growth-os/pull/620) MERGED `6d037486be5fe17db0a4c4ae5b99df6276814d0d`, exact-head CI 48071917161 SUCCESS: WP #26178, model celých balení pro nákup alespoň 300 g stejné varianty, počet balení a zbytek; výběr nejvýše tří rodin vždy zachová minimum ceny balení, jednotkové ceny a skutečné útraty i pokud jde o tři různé produkty. Navigace zobrazuje všechny tři hodnoty. Zachován existující filtr práškových másel, původní redakční obsah, affiliate routing a pinned writer. Preview/live kontroluje výpočty a odpovídající cíl. [Release 48071999880](https://github.com/Rastty/xfit-growth-os/actions/runs/48071999880) IN_PROGRESS, produkční zápis zatím nepotvrzen.
-- Priorita: ověřit release #620, poté posilovat organické vstupy a skutečné měření. GSC/GA4/Affial výnos UNKNOWN.
+- [PR #620](https://github.com/Rastty/xfit-growth-os/pull/620) MERGED `6d037486be5fe17db0a4c4ae5b99df6276814d0d`, exact-head CI 48071917161 SUCCESS: WP #26178, model celých balení pro nákup alespoň 300 g stejné varianty, počet balení a zbytek; výběr nejvýše tří rodin vždy zachová minimum ceny balení, jednotkové ceny a skutečné útraty i pokud jde o tři různé produkty. Navigace zobrazuje všechny tři hodnoty. Zachován existující filtr práškových másel, původní redakční obsah, affiliate routing a pinned writer. Preview/live kontroluje výpočty a odpovídající cíl. [Release 48071999880](https://github.com/Rastty/xfit-growth-os/actions/runs/48071999880) SUCCESS: WP #26178, 3 karty, 1 content-only POST, immutable backup + exact public readback + preview/live 375 PASS, whole_pack_checkout_verified:true. Neopakovat POST.
+- Priorita: ověřený release #620, poté posilovat organické vstupy a skutečné měření. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — výběr fitness oblečení podle velikosti napříč kategoriemi
 
