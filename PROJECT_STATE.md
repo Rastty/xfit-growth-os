@@ -2,10 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — příprava druhého affiliate zdroje
+
+- [PR #627](https://github.com/Rastty/xfit-growth-os/pull/627) OPEN: volitelný read-only GymBeam CZ source screen v existujícím feed validation (výchozí disabled, 0 fetch). Pouze po schválení XFIT a ověření skutečného Heureka CZK VAT kontraktu; exact HTTPS host, no redirects, strict XML, aggregate GTIN/brand/price/duplicate screen. Žádné skutečné druhé nabídky, cross-store match, affiliate clicks ani WP writes. [Owner runbook](docs/affiliate/gymbeam-onboarding-2026-12-08.md). CI zatím nepotvrzeno.
+- Priorita: GymBeam Dognet (obsah 8/5 % vlastní značky, 5/2,5 % ostatní, 10 dní; katalog 2 % a 3 dny), Fitness007 eHUB (default 6/4 %, oblečení 10/6 %, 15 dní), Sportago a inSPORTline jako dřívější specialisté. Podmínky veřejné, schválení, reálné sazby, feed a provize UNKNOWN. Vlastník požádá o schválení, nastaví autorizovaný feed URL secret + host/contract/enable vars dle runbooku. Nezveřejňovat identifikátory ani přístupové údaje.
+
 ## TURBO 8.12. — dostupnost receptů a aktualizace nákupní navigace
 
-- [PR #626](https://github.com/Rastty/xfit-growth-os/pull/626) MERGED `a570fe167d4b20083cf8892b839d1f1b5e0d1ced`, exact-head CI 48077867503 SUCCESS: WP #25458, devatenáctá cesta na ověřený WP #406 (6 koktejlů, rozpočet více porcí); aktualizované popisy ořechových másel (300 g), olejů (150 ml) a oblečení (výběr velikosti napříč typy). Zachovat všech 18 původních cest, pořadí, redakční obsah, metadata a první pozici na homepage/kategorii. Přesné ověření všech čtyř cílů, preview/live 375/768/1280, jeden source-bound POST a immutable backup. [Release 48077966410](https://github.com/Rastty/xfit-growth-os/actions/runs/48077966410) IN_PROGRESS, produkční zápis zatím nepotvrzen.
-- Priorita: ověřit #626 release; další nezávislý prodejce a aktuální GA4/GSC/Affial zatím nedoloženy. Bez skutečných dat nevyvozovat organický ani ekonomický dopad.
+- [PR #626](https://github.com/Rastty/xfit-growth-os/pull/626) MERGED `a570fe167d4b20083cf8892b839d1f1b5e0d1ced`, exact-head CI 48077867503 SUCCESS: WP #25458, devatenáctá cesta na ověřený WP #406 (6 koktejlů, rozpočet více porcí); aktualizované popisy ořechových másel (300 g), olejů (150 ml) a oblečení (výběr velikosti napříč typy). Zachovat všech 18 původních cest, pořadí, redakční obsah, metadata a první pozici na homepage/kategorii. Přesné ověření všech čtyř cílů, preview/live 375/768/1280, jeden source-bound POST a immutable backup. [Release 48077966410](https://github.com/Rastty/xfit-growth-os/actions/runs/48077966410) SUCCESS: WP #25458, 19 rozhodovacích cest, 1 content-only POST, immutable backup + exact public readback + preview/live 375/768/1280 PASS, homepage/category rank 1. Neopakovat POST.
+- Priorita: ověřený #626 release; další nezávislý prodejce a aktuální GA4/GSC/Affial zatím nedoloženy. Bez skutečných dat nevyvozovat organický ani ekonomický dopad.
 
 ## TURBO 8.12. — skutečná útrata za oleje ve spreji
 
