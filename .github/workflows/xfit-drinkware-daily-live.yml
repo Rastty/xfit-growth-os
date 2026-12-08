@@ -6,10 +6,8 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/xfit-drinkware-daily-live.yml'
       - 'scripts/xfit_drinkware_refresh.py'
       - 'scripts/xfit_drinkware_comparison.py'
-      - 'tests/drinkware_comparison_mobile.cjs'
       - 'tests/test_drinkware_refresh.py'
       - 'content/revisions/drinkware-buying-guide.html'
 permissions:
