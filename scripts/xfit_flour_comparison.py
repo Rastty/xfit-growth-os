@@ -178,7 +178,7 @@ def group_overview(rows, kind, start):
     return (
         '<section id="xfit-flour-compare-' + kind + '" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">10 × 50 g: cena spotřeby. Nákup alespoň 500 g počítá celá balení stejného výrobku. Nejde o doporučenou spotřebu. Bez dopravy.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': 10 × 50 g je cena spotřeby. Nákup alespoň 500 g počítá celá balení stejného výrobku, nikoli doporučenou spotřebu. Bez dopravy.</p>'
         '<p data-xfit-flour-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 500 g v této skupině:</strong> <a data-google-vignette="false" href="#xfit-flour-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-flour-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
