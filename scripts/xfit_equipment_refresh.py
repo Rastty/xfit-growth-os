@@ -47,6 +47,14 @@ TRAINING_LINK = (
     '<a href="'+TRAINING_TARGET+'" style="display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;color:#115e59;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;">Vybrat domácí trénink i bez nákupu</a></aside>'
 )
 
+HIIT_TARGET = "https://xfit.cz/proc-je-hiit-takovy-hit/"
+HIIT_MARKER = 'id="xfit-gear-hiit-return-v1"'
+HIIT_LINK = (
+    '<aside '+HIIT_MARKER+' class="google-anno-skip" aria-label="Intervalový trénink bez nákupu" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #bdcfc9;border-radius:10px;background:#fff;color:#172d26;overflow-wrap:anywhere;">'
+    '<p style="margin:0 0 8px;"><strong>Chcete střídat pracovní úseky a odpočinek?</strong> Pro první lekci může stačit chůze a časovač. Ne každý interval je HIIT. Příklady v návodu počítají i zahřátí a zklidnění; pomůcku vybírejte až podle pohybu, který bezpečně zvládáte.</p>'
+    '<a href="'+HIIT_TARGET+'" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:12px;background:#115e59;color:white;border-radius:8px;font-weight:700;text-decoration:none;">Naplánovat intervalový trénink a celkový čas →</a></aside>'
+)
+
 
 def sha(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
@@ -127,6 +135,12 @@ def splice(old, new):
         output=output.replace(TRAINING_ANCHOR,TRAINING_LINK+"\n"+TRAINING_ANCHOR,1)
     elif output.count(TRAINING_MARKER)!=1 or output.count(TRAINING_LINK)!=1:
         raise PublishError("Ambiguous training return")
+    if HIIT_MARKER not in output:
+        if output.count(TRAINING_LINK)!=1 or HIIT_TARGET in editorial_links(output):
+            raise PublishError("Reviewed interval return insertion unavailable")
+        output=output.replace(TRAINING_LINK,TRAINING_LINK+"\n"+HIIT_LINK,1)
+    elif output.count(HIIT_MARKER)!=1 or output.count(HIIT_LINK)!=1 or editorial_links(output).count(HIIT_TARGET)!=1:
+        raise PublishError("Ambiguous interval return")
     check_document({"content": output}, commercial=True)
     return output
 
@@ -176,6 +190,12 @@ def snapshot():
         if training["id"]!=TRAINING_ID or training["link"]!=TRAINING_TARGET or CHOOSER not in training["content"]["raw"]:
             raise PublishError("Reviewed training chooser is not live")
         verify_public(TRAINING_TARGET,training["title"]["raw"],training["content"]["rendered"])
+    if HIIT_MARKER not in old:
+        from scripts.xfit_legacy_hiit_practical import read as read_hiit, MARKER as HIIT_GUIDE_MARKER, TITLE as HIIT_TITLE
+        hiit=read_hiit()
+        if hiit["id"]!=280 or hiit["link"]!=HIIT_TARGET or hiit["content"]["raw"].count(HIIT_GUIDE_MARKER)!=1:
+            raise PublishError("Reviewed interval guide is not live")
+        verify_public(HIIT_TARGET,HIIT_TITLE,hiit["content"]["rendered"])
     # Verify a new exercise destination before the first generated link appears.
     ball_target = "https://xfit.cz/5-nejlepsich-pilates-cviceni-na-mici-pro-posileni-zad/"
     if ball_target in editorial_links(new) and ball_target not in editorial_links(old):

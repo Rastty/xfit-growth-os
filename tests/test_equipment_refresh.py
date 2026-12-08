@@ -3,7 +3,7 @@ import re
 from datetime import datetime, timezone
 from unittest.mock import patch
 from scripts.xfit_equipment_comparison import build_document, NAV_MARKER, LEGACY_NAV, LEGACY_INTRO, INTRO
-from scripts.xfit_equipment_refresh import splice, segments, START, END, GUIDE_MARKER, GYM_MARKER, GYM_TARGET, STRENGTH_MARKER
+from scripts.xfit_equipment_refresh import splice, segments, START, END, GUIDE_MARKER, GYM_MARKER, GYM_TARGET, STRENGTH_MARKER, HIIT_LINK, HIIT_TARGET, HIIT_MARKER
 from scripts.wp_publish import MARKER, PublishError
 from test_equipment_comparison import BASE, SAMPLE, catalog, item
 
@@ -43,6 +43,17 @@ class EquipmentRefreshTests(unittest.TestCase):
         self.assertEqual(upgraded.count(GYM_TARGET), 2)
         self.assertEqual(upgraded.count(STRENGTH_MARKER), 1)
         self.assertEqual(splice(upgraded, body), upgraded)
+
+    def test_exact_interval_return_migration(self):
+        body=source()
+        upgraded=splice(MARKER+"\n"+body,body)
+        original=upgraded.replace("\n"+HIIT_LINK,"",1)
+        self.assertEqual(splice(original,body),upgraded)
+        self.assertEqual(upgraded.count(HIIT_TARGET),1)
+        self.assertEqual(upgraded.count(HIIT_MARKER),1)
+        self.assertEqual(splice(upgraded,body),upgraded)
+        with self.assertRaises(PublishError):
+            splice(upgraded.replace("Naplánovat intervalový trénink","Změněná cesta"),body)
 
     def test_migrate_old_navigation_and_follow_optional_catalog_groups(self):
         body = source()

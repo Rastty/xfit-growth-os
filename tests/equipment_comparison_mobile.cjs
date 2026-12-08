@@ -126,6 +126,14 @@ async function main() {
       const trainingBox=await trainingLink.boundingBox();
       assert.ok(trainingBox && trainingBox.height>=44 && trainingBox.x>=-1 && trainingBox.x+trainingBox.width<=376,'training choice geometry');
       assert.equal(await training.evaluate(el=>el.scrollWidth>el.clientWidth+2),false,'training choice overflow');
+      const hiit=page.locator('#xfit-gear-hiit-return-v1');
+      assert.equal(await hiit.count(),1);
+      const hiitLink=hiit.locator('a[href="https://xfit.cz/proc-je-hiit-takovy-hit/"]');
+      assert.equal(await hiitLink.count(),1);
+      const hiitBox=await hiitLink.boundingBox();
+      assert.ok(hiitBox&&hiitBox.height>=44&&hiitBox.x>=-1&&hiitBox.x+hiitBox.width<=376);
+      assert.equal(await hiit.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+      console.log('EQUIPMENT_HIIT_ROUTE_MOBILE_VERIFIED');
       const guide = page.locator('#xfit-gear-buying-guide-v1');
       await guide.waitFor({state:'visible',timeout:15000});
       assert.equal(await guide.count(),1);
