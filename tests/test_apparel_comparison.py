@@ -75,3 +75,19 @@ class ApparelTests(unittest.TestCase):
         self.assertIn('id="xfit-size-picker-shirt" class="google-anno-skip"',body)
         self.assertEqual(body.count('class="xfit-apparel-card-grid google-anno-skip"'),3)
         self.assertEqual(body.count('id="xfit-apparel-nav"'),1)
+
+    def test_size_first_routes_only_explicit_eligible_variants(self):
+        rows=catalog(item(1,"Pánské tričko A M",199,path="shirt-a",category="Pánská trička"),
+                     item(2,"Pánské tričko A XL",299,path="shirt-a",category="Pánská trička"),
+                     item(3,"Pánská mikina B M",499,category="Pánské mikiny"),
+                     item(4,"Tepláky Warrior XL",399,category="Pánské tepláky"))
+        body=build_document(rows,BASE,SAMPLE)["content"]
+        self.assertIn('id="xfit-apparel-size-index"',body)
+        self.assertEqual(body.count('data-xfit-size-index-choice='),4)
+        for key in ("shirt-M","shirt-XL","hoodie-M","joggers-XL"):
+            self.assertEqual(body.count('href="#xfit-size-choice-'+key+'"'),1)
+            self.assertEqual(body.count('id="xfit-size-choice-'+key+'"'),1)
+        self.assertNotIn('href="#xfit-size-choice-hoodie-XL"',body)
+        self.assertIn('data-xfit-size-index-group="M"',body)
+        self.assertIn('data-xfit-size-index-group="XL"',body)
+        self.assertIn('https://xfit.cz/panske-fitness-teplaky-jake-jsou-dulezite-funkce-a-vlastnosti/',body)
