@@ -79,6 +79,13 @@ jobs:
             assert.ok(await guide.locator('h2').count()>=5);
             assert.ok((await guide.innerText()).split(/\s+/).length>=650);
             assert.equal(await guide.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+            const route=page.locator('#xfit-drink-cocktail-route-v1');
+            assert.equal(await route.count(),1);
+            const a=route.locator('a[href="https://xfit.cz/proteinove-koktejly/"]');
+            assert.equal(await a.count(),1);
+            const box=await a.boundingBox();
+            assert.ok(box&&box.height>=44&&box.x>=-1&&box.x+box.width<=376);
+            console.log('DRINKWARE_COCKTAIL_ROUTE_MOBILE_VERIFIED');
             console.log('DRINKWARE_EDITORIAL_MOBILE_LIVE_VERIFIED');
           }finally{await browser.close()}})().catch(()=>process.exitCode=2);
           JS
