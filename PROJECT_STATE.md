@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — skutečná útrata za oleje ve spreji
 
-- [PR #625](https://github.com/Rastty/xfit-growth-os/pull/625) OPEN: WP #26353, model nákupu alespoň 150 ml stejné varianty v celých baleních, počet balení a zbytek. Výběr max. tří variant zachová minimum ceny balení, jednotkové ceny a celého modelového nákupu. Navigace a detail používají stejné varianty. Bez přepočtu hmotnosti na objem, bez odhadu objemu stisku či doporučení spotřeby. Pinned writer, původní redakční obsah, affiliate routing a rollback zachovány. CI a produkce zatím nepotvrzeny.
+- [PR #625](https://github.com/Rastty/xfit-growth-os/pull/625) MERGED `f3519d02a7b74f87ccbba10a344d195f22b9238b`, exact-head CI 48077088215 SUCCESS: WP #26353, model nákupu alespoň 150 ml stejné varianty v celých baleních, počet balení a zbytek. Výběr max. tří variant zachová minimum ceny balení, jednotkové ceny a celého modelového nákupu. Navigace a detail používají stejné varianty. Bez přepočtu hmotnosti na objem, bez odhadu objemu stisku či doporučení spotřeby. Pinned writer, původní redakční obsah, affiliate routing a rollback zachovány. [Release 48077189324](https://github.com/Rastty/xfit-growth-os/actions/runs/48077189324) IN_PROGRESS, produkční zápis zatím nepotvrzen.
 - Priorita: ověřit #625 release; následně nové organické vstupy a měření. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — obousměrné propojení intervalů a domácího vybavení
