@@ -1,5 +1,5 @@
 import unittest
-from scripts.xfit_nut_butter_comparison import nut_butter_kind, shortlist, build_document, displayed_rows
+from scripts.xfit_nut_butter_comparison import nut_butter_kind, shortlist, build_document, displayed_rows, whole_pack_cost
 from scripts.wp_publish import PublishError
 from test_equipment_comparison import item
 from test_plant_comparison import BASE,SAMPLE,catalog
@@ -24,6 +24,17 @@ class NutButterTests(unittest.TestCase):
             build_document(catalog(a,bad),BASE,SAMPLE)
 
     def test_upfront_price_survives_unit_price_shortlist(self):
-        rows = [{"id":str(i),"price":p,"unit_price":u} for i,p,u in [(1,300,30),(2,350,35),(3,400,40),(4,80,80)]]
+        rows = [{"id":str(i),"price":p,"unit_price":u,"mass":100*p//u} for i,p,u in [(1,300,30),(2,350,35),(3,400,40),(4,80,80)]]
         self.assertEqual([r["id"] for r in displayed_rows(rows)],["1","2","4"])
         self.assertEqual(displayed_rows([]),[])
+
+    def test_three_distinct_minima_survive_selection(self):
+        rows = [
+            {"id":"1","price":300,"unit_price":30,"mass":1000},
+            {"id":"2","price":180,"unit_price":45,"mass":400},
+            {"id":"3","price":160,"unit_price":53,"mass":300},
+            {"id":"4","price":65,"unit_price":65,"mass":100},
+        ]
+        self.assertEqual([r["id"] for r in displayed_rows(rows)],["1","3","4"])
+        self.assertEqual(whole_pack_cost({"mass":250,"price":90}),(2,180,200))
+        self.assertEqual(whole_pack_cost({"mass":300,"price":120}),(1,120,0))
