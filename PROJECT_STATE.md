@@ -2,10 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — tři cenové rozhodovací minima ořechových másel
+
+- [PR #620](https://github.com/Rastty/xfit-growth-os/pull/620) OPEN: WP #26178, model celých balení pro nákup alespoň 300 g stejné varianty, počet balení a zbytek; výběr nejvýše tří rodin vždy zachová minimum ceny balení, jednotkové ceny a skutečné útraty i pokud jde o tři různé produkty. Navigace zobrazuje všechny tři hodnoty. Zachován existující filtr práškových másel, původní redakční obsah, affiliate routing a pinned writer. Preview/live kontroluje výpočty a odpovídající cíl. CI a produkce zatím nepotvrzeny.
+- Priorita: ověřit release #620, poté posilovat organické vstupy a skutečné měření. GSC/GA4/Affial výnos UNKNOWN.
+
 ## TURBO 8.12. — výběr fitness oblečení podle velikosti napříč kategoriemi
 
-- [PR #619](https://github.com/Rastty/xfit-growth-os/pull/619) MERGED `62e9945fcfbb91e4a9cc905179eba62c1a41641c`, exact-head CI 48070948826 SUCCESS: WP #26219, nový nativní rozbalovací index velikostí před kategoriemi, přesná katalogová cena pro každý typ/označení, lokální skok k jediné skutečné variantě a její partnerské nabídce. Bez JS a měření osobních rozměrů; žádná domnělá rovnocennost XXL/2XL nebo střihu. Zpětný odkaz na právě ověřený WP #2757 (tepláky). Zachován existující pinned refresh a rollback, preview/live browser ověřuje cenu, přesný cíl a skutečné rozbalení při navigaci. [Release 48071062057](https://github.com/Rastty/xfit-growth-os/actions/runs/48071062057) IN_PROGRESS, produkční zápis zatím nepotvrzen.
-- Priorita: ověřit produkční receipt a reálnou použitelnost native disclosure anchorů na mobilu. GSC/GA4/Affial výnos UNKNOWN; existující revenue lane samostatná.
+- [PR #619](https://github.com/Rastty/xfit-growth-os/pull/619) MERGED `62e9945fcfbb91e4a9cc905179eba62c1a41641c`, exact-head CI 48070948826 SUCCESS: WP #26219, nový nativní rozbalovací index velikostí před kategoriemi, přesná katalogová cena pro každý typ/označení, lokální skok k jediné skutečné variantě a její partnerské nabídce. Bez JS a měření osobních rozměrů; žádná domnělá rovnocennost XXL/2XL nebo střihu. Zpětný odkaz na právě ověřený WP #2757 (tepláky). Zachován existující pinned refresh a rollback, preview/live browser ověřuje cenu, přesný cíl a skutečné rozbalení při navigaci. [Release 48071062057](https://github.com/Rastty/xfit-growth-os/actions/runs/48071062057) SUCCESS: WP #26219, 27 karet, 35 přesných velikostních variant, 9 kategorií, 1 content-only POST, immutable backup + exact public readback + preview/live 375 PASS, size_first_index_verified:true. Neopakovat POST.
+- Priorita: další významný nákupní záměr. GSC/GA4/Affial výnos UNKNOWN; existující revenue lane samostatná.
 
 ## TURBO 8.12. — obnovení publikačního přístupu a izolovaná oprava
 
