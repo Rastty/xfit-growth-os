@@ -1,6 +1,11 @@
-# XFIT — PROJECT_STATE (2026-12-07, TURBO)
+# XFIT — PROJECT_STATE (2026-12-08, TURBO)
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
+
+## TURBO 8.12. — nový poradce koření na vaření
+
+- [PR #602](https://github.com/Rastty/xfit-growth-os/pull/602) MERGED `0681d73c9b85861e8114493dcac894cab468f259`. Původní CI 47909147462 zachytilo nejednoznačnou papriku; po opravě exact-head CI [47909299935](https://github.com/Rastty/xfit-growth-os/actions/runs/47909299935) SUCCESS. Nový slug xfit-os-koreni-na-vareni-porovnani; 1800+ slov gate, kuchyňské použití, etiketa, skladování, model 2/20 g (jen cena), explicitní druh a hmotnost, oddělené formy, bez extraktů a zdravotních tvrzení; čtyři relevantní interní cíle, označené partnerské odkazy. Publikace [48023640580](https://github.com/Rastty/xfit-growth-os/actions/runs/48023640580) IN_PROGRESS, fresh feed, sample, příprava dokumentu a mobile preview SUCCESS, POST/public receipt zatím nepotvrzen. Neopakovat POST ani nepřidávat neověřený cíl do hubu.
+- Další priorita: vyhodnotit přesný receipt (nové WP ID), poté pinned denní refresh, zachování redakčního bloku, kontextový interní vstup z vhodného receptu. Druhý prodejce a výnos UNKNOWN; přetrvává nevyřešená DOM odchylka hlavního rozcestníku.
 
 ## TURBO 7.12. — obnovení katalogové validace a nezávislý proof
 
