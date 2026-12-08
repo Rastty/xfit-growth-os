@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — rozpočet prvního nákupu šejkru a prášku
 
-- [PR #629](https://github.com/Rastty/xfit-growth-os/pull/629) OPEN: WP #26176, společný cenový model 5 a 30 příprav s jedním přesně vybraným způsobilým syrovátkovým práškem (nejnižší cena balení, 500 g+, do 2000 Kč) a nejlevnější zobrazenou nádobou. Rozlišuje pořizovací náklad, spotřebu prášku, zbytek a 4 scénáře vlastní zásoby/vybavení. Není doporučením dávky ani optimalizací všech kombinací. Vše ze stejného čerstvého katalogu; bez nových affiliate CTA, bez nového článku. Pinned writer, přesné ověření cíle WP #25456, rollback a mobile QA. CI zatím nepotvrzeno. Merge až po vyhodnocení #628, aby se nesoutěžilo o produkční lock.
+- [PR #629](https://github.com/Rastty/xfit-growth-os/pull/629) OPEN: WP #26176, společný cenový model 5 a 30 příprav s jedním přesně vybraným způsobilým syrovátkovým práškem (nejnižší cena balení, 500 g+, do 2000 Kč) a nejlevnější zobrazenou nádobou. Rozlišuje pořizovací náklad, spotřebu prášku, zbytek a 4 scénáře vlastní zásoby/vybavení. Není doporučením dávky ani optimalizací všech kombinací. Vše ze stejného čerstvého katalogu; bez nových affiliate CTA, bez nového článku. Pinned writer, přesné ověření cíle WP #25456, rollback a mobile QA. Exact-head CI 48085506047 SUCCESS. Merge až po vyhodnocení #628, aby se nesoutěžilo o produkční lock.
 - Priorita: ověřit #628 a #629, skutečná návštěvnost/konverze a schválený druhý prodejce stále chybí.
 
 ## TURBO 8.12. — společný model nákupu snídaně
