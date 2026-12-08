@@ -13,6 +13,8 @@ async function main() {
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.ok(links.length >= 3 && links.length <= 8);
     const purpose=page.locator('#xfit-drink-purpose-nav-v1');
+    const expectedStarter=await page.locator('#xfit-shaker-start-budget').count();
+    const expectedStarterText=expectedStarter?await page.locator('#xfit-shaker-start-budget').textContent():null;
     const expectedPurpose=await purpose.locator('[data-xfit-drink-purpose]').allTextContents();
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
@@ -55,6 +57,40 @@ async function main() {
       assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376,'CTA geometry');
       const overflow=await c.evaluate(el=>el.scrollWidth>el.clientWidth+2);
       assert.equal(overflow,false,'Card horizontal overflow');
+    }
+    const starter=page.locator('#xfit-shaker-start-budget');
+    assert.equal(await starter.count(),expectedStarter);
+    if(expectedStarter){
+      assert.equal(normal(await starter.textContent()),normal(expectedStarterText));
+      assert.equal(await purpose.locator('a[href="#xfit-shaker-start-budget"]').count(),1);
+      const scenarios=starter.locator('details[data-xfit-starter-scenario]');
+      assert.equal(await scenarios.count(),2);
+      const moneyValue=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
+      const shakerPrice=moneyValue((await cards.first().locator('p strong').first().textContent()).replace(/^Cena nabídky:\s*/u,''));
+      for(const scenario of await scenarios.all()){
+        const n=Number(await scenario.getAttribute('data-xfit-starter-scenario'));
+        const mass=Number(await scenario.getAttribute('data-powder-mass'));
+        const price=Number(await scenario.getAttribute('data-powder-price'));
+        assert.ok([5,30].includes(n)&&mass>=500&&price>0);
+        assert.equal(Number(await scenario.getAttribute('data-shaker-price')),shakerPrice);
+        await scenario.locator('summary').click();
+        const packs=Math.ceil(30*n/mass);
+        const cost=price*packs;
+        assert.ok(Math.abs(moneyValue(await scenario.locator('[data-xfit-starter-powder]').textContent())-cost)<0.011);
+        assert.ok(Math.abs(moneyValue(await scenario.locator('[data-xfit-starter-total]').textContent())-cost-shakerPrice)<0.011);
+        assert.ok(Math.abs(moneyValue(await scenario.locator('[data-xfit-starter-use]').textContent())-price*30*n/mass)<0.011);
+        assert.equal(Number(await scenario.locator('[data-xfit-starter-left]').textContent()),packs*mass-30*n);
+        assert.equal(await scenario.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+      }
+      for(const href of ['#xfit-drink-offer-1','https://xfit.cz/xfit-os-syrovatkovy-protein-porovnani/']){
+        const a=starter.locator('a[href="'+href+'"]');
+        assert.equal(await a.count(),1);
+        const box=await a.boundingBox();
+        assert.ok(box&&box.height>=44&&box.x>=-1&&box.x+box.width<=376);
+      }
+      console.log(JSON.stringify({state:'DRINKWARE_STARTER_BUDGET_'+phase.toUpperCase()+'_VERIFIED',scenarios:2,merchant_clicks:0}));
+    }else{
+      assert.equal(await purpose.locator('a[href="#xfit-shaker-start-budget"]').count(),0);
     }
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
