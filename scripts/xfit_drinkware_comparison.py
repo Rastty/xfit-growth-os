@@ -5,7 +5,7 @@ import json
 import os
 import re
 from collections import defaultdict
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlsplit, urlencode
 from scripts.xfit_select import folded, MAX_FULL_CATALOG_SCAN
@@ -102,7 +102,7 @@ LEGACY_NAV = '<nav aria-label="Výběr nádoby"><ul><li><a href="#xfit-drink-sha
 NAV_MARKER = 'id="xfit-drink-purpose-nav-v1"'
 
 
-def purpose_nav(groups):
+def purpose_nav(groups, has_starter_budget=False):
     tiles = []
     for kind, label, detail, limit in (
         ("shaker", "Chci míchat protein", "Šejkr: rozmíchání prášku a čištění", 5),
@@ -120,7 +120,7 @@ def purpose_nav(groups):
         '<p style="margin:0 0 8px;"><strong>Vyberte účel a porovnejte ceny</strong></p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">'+''.join(tiles)+'</div>'
         '<p style="margin:10px 0 0;font-size:.9em;">Ceny nejlevnějších zobrazených variant z jednoho obchodu bez dopravy. Počet nabídek není potvrzením skladu.</p>'
-        '<a data-google-vignette="false" href="#xfit-drink-total-cost" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 0;font-weight:700;color:#115e59;">Mám vlastní nádobu nebo řeším cenu dopravy →</a></nav>')
+        '<a data-google-vignette="false" href="#xfit-drink-total-cost" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 0;font-weight:700;color:#115e59;">Mám vlastní nádobu nebo řeším cenu dopravy →</a>' + ('<a data-google-vignette="false" href="#xfit-shaker-start-budget" style="display:block;min-height:44px;box-sizing:border-box;padding:12px;border-radius:8px;background:#115e59;color:white;text-decoration:none;font-weight:700;">Spočítat první nákup prášku a nádoby →</a>' if has_starter_budget else '') + '</nav>')
 
 
 def group_overview(rows, kind, start):
@@ -143,14 +143,62 @@ def group_overview(rows, kind, start):
     )
 
 
+START_BUDGET_MARKER = 'id="xfit-shaker-start-budget"'
+WHEY_URL = "https://xfit.cz/xfit-os-syrovatkovy-protein-porovnani/"
+
+
+def starter_budget(groups, catalog, base, sample):
+    from scripts.xfit_select import select_offers
+    from scripts.xfit_whey_guide import RISK_WORDS
+    if not groups.get("shaker"):
+        return ""
+    shaker = groups["shaker"][0]
+    candidates = []
+    for row in select_offers(catalog,"whey",max_price=2000,min_mass_g=500,limit=None):
+        if any(word in row["title"].casefold() for word in RISK_WORDS):
+            continue
+        if row["id"]==shaker["id"] or row["source_url"]==shaker["source_url"] or (row.get("ean") and row["ean"]==shaker["ean"]):
+            continue
+        try:
+            build_tracked_url(row["source_url"],base,sample)
+        except (PublishError,ValueError):
+            continue
+        candidates.append(row)
+    if not candidates:
+        return ""
+    # Select one explicitly named eligible sample by upfront pack price.
+    # This is not a recommendation to buy whey or a claim that it wins every model.
+    powder=min(candidates,key=lambda row:(row["price_czk"],row["price_per_100g_powder_czk"],row["id"]))
+    price=Decimal(str(powder["price_czk"]))
+    mass=powder["mass_g"]
+    scenarios=[]
+    for n in (5,30):
+        needed=30*n
+        packs=(needed+mass-1)//mass
+        cost=price*packs
+        consumed=(price*needed/mass).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+        scenarios.append('<details data-xfit-starter-scenario="'+str(n)+'" data-powder-price="'+str(price)+'" data-powder-mass="'+str(mass)+'" data-shaker-price="'+str(shaker["price"])+'" style="border:1px solid #b9d1c8;border-radius:10px;padding:12px;margin:10px 0;background:#fff;">'
+            '<summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:8px 0;font-weight:700;color:#115e59;">'+str(n)+' příprav · první nákup '+money(cost+shaker["price"])+'</summary>'
+            '<p>'+str(needed)+' g prášku = '+str(packs)+' celých balení. Zůstane <span data-xfit-starter-left>'+str(packs*mass-needed)+'</span> g; cena spotřeby <strong data-xfit-starter-use>'+money(consumed)+'</strong>.</p>'
+            '<p>Pokud máte nádobu: <strong data-xfit-starter-powder>'+money(cost)+'</strong>. Pokud potřebujete obojí: <strong data-xfit-starter-total>'+money(cost+shaker["price"])+'</strong>. Pokud máte prášek a potřebujete jen nádobu: '+money(shaker["price"])+'. Máte-li obojí, pořizovací výdaj je 0 Kč.</p></details>')
+    return ('<section '+START_BUDGET_MARKER+' class="google-anno-skip" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;overflow-wrap:anywhere;scroll-margin-top:100px;">'
+        '<h3>První nákup versus další přípravy</h3><p>Ilustrační množství 30 g prášku na přípravu, nikoli doporučená dávka. Model používá aktuální katalog NaMaximum.cz: nejlevnější jednotlivé způsobilé balení syrovátkového prášku (alespoň 500 g, do 2 000 Kč) a nejlevnější zobrazenou nabídku šejkru. Nejde o nejlepší kvalitu ani nejlevnější kombinaci pro každý objem spotřeby. Prášek není povinný; syrovátka není vhodná při alergii na mléčnou bílkovinu.</p>'
+        '<p><strong>Modelový prášek:</strong> '+html.escape(powder["title"])+' · '+str(mass)+' g za '+money(price)+'. <strong>Modelová nádoba:</strong> '+html.escape(shaker["title"])+' · '+money(shaker["price"])+'.</p>'
+        +''.join(scenarios)+'<p>Ceny bez mléka, ovoce, dopravy a dalších surovin. Nákup nádoby je jednorázový jen pokud vám vyhovuje a zůstává funkční. Ověřte cenu a etiketu, skutečný sklad a parametry nádoby u prodejce. Přehledy se mohou aktualizovat v různou dobu.</p>'
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;">'
+        '<a href="#xfit-drink-offer-1" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:12px;background:#115e59;color:white;border-radius:8px;text-decoration:none;font-weight:700;">Detail modelové nádoby →</a>'
+        '<a href="'+WHEY_URL+'" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:12px;background:#fff;color:#115e59;border:1px solid #115e59;border-radius:8px;text-decoration:none;font-weight:700;">Porovnat balení prášku →</a></div></section>')
+
+
 def build_document(catalog, base, sample):
     groups=shortlist(catalog,base,sample)
     if len(groups["shaker"]) < 2 or not groups["bottle"]:
         raise PublishError("Need distinct real shaker families and one bottle")
+    starter=starter_budget(groups,catalog,base,sample)
     parts=[
         '<p><strong>Šejkr potřebujete hlavně k rozmíchání prášku; sportovní láhev k přenášení nápoje.</strong> Pokud doma máte funkční nádobu, která vám vyhovuje a je určená pro kontakt s potravinami, nekupujte novou. Vyberte nejprve účel a teprve potom cenu a provedení.</p>',
         catalog_retrieval_notice(catalog),
-        purpose_nav(groups),
+        purpose_nav(groups,bool(starter)),
         '<p><strong>Rozsah:</strong> katalogové nabídky do 1 000 Kč od jednoho prodejce NaMaximum.cz. Cena za nabízenou variantu, ne nutně za jeden kus; bez dopravy a poplatků. Srovnáváme cenu uvnitř účelu, ne kvalitu ani těsnost. Materiál, přesný objem a použití v myčce neodvozujeme z názvu ani fotografie.</p>',
         '<h2>Jak vybrat nádobu podle využití</h2>',
         '<ul><li><strong>Míchání:</strong> zkontrolujte, zda vám vyhovuje způsob míchání a zda lze všechny části vyčistit podle návodu.</li><li><strong>Přenášení:</strong> ověřte rozměry, způsob uzavření a určení pro konkrétní nápoj; těsnost není zaručena cenou.</li><li><strong>Doplňky:</strong> úložné přihrádky mají smysl jen tehdy, když je opravdu potřebujete. Z názvu vícedílného modelu nelze automaticky odvodit objem pro nápoj.</li></ul>',
@@ -172,6 +220,8 @@ def build_document(catalog, base, sample):
                 '<p><small>Partnerský odkaz · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
                 '<p style="margin:auto 0 0;padding-top:8px;"><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit variantu a cenu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit variantu a cenu</a></p></article>')
         parts.append('</div><p><a data-google-vignette="false" href="#xfit-drink-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a></p>')
+    if starter:
+        parts.append(starter)
     parts += [
         '<h2 id="xfit-drink-total-cost">Kolik zaplatíte při samostatné objednávce</h2>',
         '<p>U levného příslušenství může doprava změnit rozhodnutí. Modelově: nádoba za 80 Kč s dopravou za 70 Kč stojí celkem 150 Kč. Přidáte-li ji k už plánované objednávce za stejných přepravních podmínek, dodatečný náklad může být jen 80 Kč. Jde o ilustrační částky, nikoli nabídku obchodu. Nekupujte nepotřebné zboží kvůli dopravě zdarma.</p>',
