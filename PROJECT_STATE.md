@@ -2,6 +2,11 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — rozpočet prvního nákupu šejkru a prášku
+
+- [PR #629](https://github.com/Rastty/xfit-growth-os/pull/629) OPEN: WP #26176, společný cenový model 5 a 30 příprav s jedním přesně vybraným způsobilým syrovátkovým práškem (nejnižší cena balení, 500 g+, do 2000 Kč) a nejlevnější zobrazenou nádobou. Rozlišuje pořizovací náklad, spotřebu prášku, zbytek a 4 scénáře vlastní zásoby/vybavení. Není doporučením dávky ani optimalizací všech kombinací. Vše ze stejného čerstvého katalogu; bez nových affiliate CTA, bez nového článku. Pinned writer, přesné ověření cíle WP #25456, rollback a mobile QA. CI zatím nepotvrzeno. Merge až po vyhodnocení #628, aby se nesoutěžilo o produkční lock.
+- Priorita: ověřit #628 a #629, skutečná návštěvnost/konverze a schválený druhý prodejce stále chybí.
+
 ## TURBO 8.12. — společný model nákupu snídaně
 
 - [PR #628](https://github.com/Rastty/xfit-growth-os/pull/628) MERGED `4ed2186cf84ddb625534cb2c95999c9ca0e09ef6`, exact-head CI 48084072602 SUCCESS: WP #26340, společný cenový model 5 a 30 příprav s volitelnou přísadou ořechů/semínek, oba vstupy ze stejného čerstvého NaMaximum katalogu. Zvoleny konkrétní druhy podle pevného redakčního pořadí, nikoli nutriční nebo celotržní ranking; minimum skutečné útraty pouze mezi zobrazenými variantami konkrétního druhu. Cena celých balení, zbytek, cena spotřeby, varianty jen kaše/kaše s přísadou/bez nákupu při vlastní zásobě. Modelové množství, bez mléka, ovoce, dopravy. Bez nových affiliate CTA, bez nového článku, fallback při chybějící skupině. Pinned writer, přesné ověření cíle a rollback zachovány. [Release 48084187072](https://github.com/Rastty/xfit-growth-os/actions/runs/48084187072) IN_PROGRESS, produkční zápis ani aktivní scénáře zatím nepotvrzeny.
