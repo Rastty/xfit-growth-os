@@ -170,7 +170,7 @@ def size_picker(kind, variants):
             continue
         label = html.escape(item["title"])
         attr = html.escape(item["title"], quote=True)
-        rows.append('<li style="list-style:none;margin:0;padding:10px;border:1px solid #dce5e8;border-radius:8px;background:#fff;color:#172d26;overflow-wrap:anywhere;min-width:0;box-sizing:border-box;" data-xfit-size="'+size+'">'
+        rows.append('<li style="list-style:none;margin:0;padding:10px;border:1px solid #dce5e8;border-radius:8px;background:#fff;color:#172d26;overflow-wrap:anywhere;min-width:0;box-sizing:border-box;scroll-margin-top:100px;" data-xfit-size="'+size+'" id="xfit-size-choice-'+kind+'-'+size+'">'
             '<strong style="color:#115e59;font-size:1.1em;">'+size+' · '+money(item["price"])+'</strong><br> '+label+'<br> '
             '<small>'+delivery_note(item)+'</small><br> '
             '<a href="'+html.escape(item["affiliate_url"], quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" '
@@ -180,6 +180,26 @@ def size_picker(kind, variants):
         '<p>'+GROUPS[kind][0]+': nejnižší katalogová cena způsobilé varianty v každé uvedené velikosti, nikoli doporučení kvality. Ceny bez dopravy. Označení velikosti ověřte v tabulce výrobce. Chybějící velikost neznamená, že ji obchod nemá.</p>'
         '<p><small>Partnerské odkazy · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
         '<ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;padding:0;margin:8px 0;box-sizing:border-box;">'+''.join(rows)+'</ul></details>')
+
+
+def size_index(by_size):
+    """Native size-first index; exactly one local route per eligible kind/size."""
+    sections = []
+    for size in SIZE_ORDER:
+        choices = [(kind, by_size[kind][size]) for kind in GROUPS if size in by_size[kind]]
+        if not choices:
+            continue
+        links = []
+        for kind, item in choices:
+            links.append('<a data-xfit-size-index-choice="'+kind+':'+size+'" data-google-vignette="false" href="#xfit-size-choice-'+kind+'-'+size+'" '
+                'style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:44px;box-sizing:border-box;padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;color:#172d26;text-decoration:none;overflow-wrap:anywhere;">'
+                '<span>'+GROUPS[kind][0]+'</span><strong style="color:#115e59;white-space:nowrap;">'+money(item["price"])+'</strong></a>')
+        sections.append('<div data-xfit-size-index-group="'+size+'" role="group" aria-label="Označení '+size+'" style="margin:12px 0;">'
+            '<p style="margin:0 0 6px;"><strong>'+size+' · '+str(len(links))+' typů oblečení</strong></p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;max-width:100%;">'+''.join(links)+'</div></div>')
+    return ('<details id="xfit-apparel-size-index" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:10px;background:#fff;color:#172d26;">'
+        '<summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:10px 0;font-weight:700;color:#115e59;">Začít podle označení velikosti ('+str(len(sections))+' možností)</summary>'
+        '<p>Nejnižší katalogová cena konkrétní varianty pro daný typ a označení, bez dopravy. Stejné písmeno neznamená stejné rozměry. Ověřte tabulku výrobce; chybějící označení neprokazuje nedostupnost v obchodě.</p>'+''.join(sections)+'</details>')
 
 
 def category_navigation(groups, by_size):
@@ -212,7 +232,7 @@ def category_navigation(groups, by_size):
     return (
         '<nav aria-label="Výběr oblečení" class="google-anno-skip" id="xfit-apparel-nav" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>Vyberte typ oblečení a zkontrolujte svou velikost</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">Rozpětí zahrnuje nejlevnější zobrazenou variantu každého označení velikosti; nejde o celé cenové rozpětí obchodu. Ceny bez dopravy. Sklad ani stejné ceny všech velikostí nepotvrzujeme.</p>' + ''.join(sections) + '</nav>'
+        '<p style="margin:0 0 12px;font-size:.9em;">Rozpětí zahrnuje nejlevnější zobrazenou variantu každého označení velikosti; nejde o celé cenové rozpětí obchodu. Ceny bez dopravy. Sklad ani stejné ceny všech velikostí nepotvrzujeme.</p>' + size_index(by_size) + ''.join(sections) + '</nav>'
     )
 
 
@@ -237,6 +257,8 @@ def build_document(catalog, base, sample):
         parts += ['<h2 id="xfit-apparel-'+kind+'">'+heading+' – katalogové varianty</h2>','<p>'+caution+'</p>', size_picker(kind,by_size[kind])]
         if kind == "women-shirt":
             parts.append('<p><a href="https://xfit.cz/vyber-spravneho-materialu-pro-damske-fitness-obleceni-rady-od-expertu/">Jak porovnat materiály fitness oblečení a jejich údržbu</a>.</p>')
+        if kind == "joggers":
+            parts.append('<p><a href="https://xfit.cz/panske-fitness-teplaky-jake-jsou-dulezite-funkce-a-vlastnosti/">Jak změřit pas a nohavice, ověřit střih tepláků a spočítat celkovou cenu</a>.</p>')
         if kind == "bra":
             parts.append('<p><a href="https://xfit.cz/jak-na-vyber-podprsenky/">Průvodce měřením velikosti a výběrem sportovní podprsenky podle aktivity</a>.</p>')
         parts.append('<p><strong>Vybrané produktové rodiny</strong> – zkontrolujte uvedenou velikost před nákupem.</p>')
