@@ -2,10 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — dostupnost receptů a aktualizace nákupní navigace
+
+- [PR #626](https://github.com/Rastty/xfit-growth-os/pull/626) OPEN: WP #25458, devatenáctá cesta na ověřený WP #406 (6 koktejlů, rozpočet více porcí); aktualizované popisy ořechových másel (300 g), olejů (150 ml) a oblečení (výběr velikosti napříč typy). Zachovat všech 18 původních cest, pořadí, redakční obsah, metadata a první pozici na homepage/kategorii. Přesné ověření všech čtyř cílů, preview/live 375/768/1280, jeden source-bound POST a immutable backup. CI a produkce zatím nepotvrzeny.
+- Priorita: ověřit #626 release; další nezávislý prodejce a aktuální GA4/GSC/Affial zatím nedoloženy. Bez skutečných dat nevyvozovat organický ani ekonomický dopad.
+
 ## TURBO 8.12. — skutečná útrata za oleje ve spreji
 
-- [PR #625](https://github.com/Rastty/xfit-growth-os/pull/625) MERGED `f3519d02a7b74f87ccbba10a344d195f22b9238b`, exact-head CI 48077088215 SUCCESS: WP #26353, model nákupu alespoň 150 ml stejné varianty v celých baleních, počet balení a zbytek. Výběr max. tří variant zachová minimum ceny balení, jednotkové ceny a celého modelového nákupu. Navigace a detail používají stejné varianty. Bez přepočtu hmotnosti na objem, bez odhadu objemu stisku či doporučení spotřeby. Pinned writer, původní redakční obsah, affiliate routing a rollback zachovány. [Release 48077189324](https://github.com/Rastty/xfit-growth-os/actions/runs/48077189324) IN_PROGRESS, produkční zápis zatím nepotvrzen.
-- Priorita: ověřit #625 release; následně nové organické vstupy a měření. GSC/GA4/Affial výnos UNKNOWN.
+- [PR #625](https://github.com/Rastty/xfit-growth-os/pull/625) MERGED `f3519d02a7b74f87ccbba10a344d195f22b9238b`, exact-head CI 48077088215 SUCCESS: WP #26353, model nákupu alespoň 150 ml stejné varianty v celých baleních, počet balení a zbytek. Výběr max. tří variant zachová minimum ceny balení, jednotkové ceny a celého modelového nákupu. Navigace a detail používají stejné varianty. Bez přepočtu hmotnosti na objem, bez odhadu objemu stisku či doporučení spotřeby. Pinned writer, původní redakční obsah, affiliate routing a rollback zachovány. [Release 48077189324](https://github.com/Rastty/xfit-growth-os/actions/runs/48077189324) SUCCESS: WP #26353, 3 karty, 1 content-only POST, immutable backup + exact public readback + preview/live 375 PASS, whole_pack_checkout_verified:true. Neopakovat POST.
+- Priorita: ověřený #625 release; následně nové organické vstupy a měření. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — obousměrné propojení intervalů a domácího vybavení
 
