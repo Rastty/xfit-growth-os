@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — dostupnost receptů a aktualizace nákupní navigace
 
-- [PR #626](https://github.com/Rastty/xfit-growth-os/pull/626) OPEN: WP #25458, devatenáctá cesta na ověřený WP #406 (6 koktejlů, rozpočet více porcí); aktualizované popisy ořechových másel (300 g), olejů (150 ml) a oblečení (výběr velikosti napříč typy). Zachovat všech 18 původních cest, pořadí, redakční obsah, metadata a první pozici na homepage/kategorii. Přesné ověření všech čtyř cílů, preview/live 375/768/1280, jeden source-bound POST a immutable backup. CI a produkce zatím nepotvrzeny.
+- [PR #626](https://github.com/Rastty/xfit-growth-os/pull/626) MERGED `a570fe167d4b20083cf8892b839d1f1b5e0d1ced`, exact-head CI 48077867503 SUCCESS: WP #25458, devatenáctá cesta na ověřený WP #406 (6 koktejlů, rozpočet více porcí); aktualizované popisy ořechových másel (300 g), olejů (150 ml) a oblečení (výběr velikosti napříč typy). Zachovat všech 18 původních cest, pořadí, redakční obsah, metadata a první pozici na homepage/kategorii. Přesné ověření všech čtyř cílů, preview/live 375/768/1280, jeden source-bound POST a immutable backup. [Release 48077966410](https://github.com/Rastty/xfit-growth-os/actions/runs/48077966410) IN_PROGRESS, produkční zápis zatím nepotvrzen.
 - Priorita: ověřit #626 release; další nezávislý prodejce a aktuální GA4/GSC/Affial zatím nedoloženy. Bez skutečných dat nevyvozovat organický ani ekonomický dopad.
 
 ## TURBO 8.12. — skutečná útrata za oleje ve spreji
