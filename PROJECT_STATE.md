@@ -2,10 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — skutečná útrata za oleje ve spreji
+
+- [PR #625](https://github.com/Rastty/xfit-growth-os/pull/625) OPEN: WP #26353, model nákupu alespoň 150 ml stejné varianty v celých baleních, počet balení a zbytek. Výběr max. tří variant zachová minimum ceny balení, jednotkové ceny a celého modelového nákupu. Navigace a detail používají stejné varianty. Bez přepočtu hmotnosti na objem, bez odhadu objemu stisku či doporučení spotřeby. Pinned writer, původní redakční obsah, affiliate routing a rollback zachovány. CI a produkce zatím nepotvrzeny.
+- Priorita: ověřit #625 release; následně nové organické vstupy a měření. GSC/GA4/Affial výnos UNKNOWN.
+
 ## TURBO 8.12. — obousměrné propojení intervalů a domácího vybavení
 
-- [PR #624](https://github.com/Rastty/xfit-growth-os/pull/624) MERGED `549531992b92106e173c0a735e5bfec4572f5da1`, exact-head CI 48076184878 SUCCESS: WP #26154, kontextový blok na ověřený WP #280 (HIIT). Praktická volba intervalů, času a pohybu bez povinného nákupu. Přesná jednorázová migrace po existujícím training return bloku, ostatní redakční obsah zachován, původní pinned writer, immutable backup a exact public proof. Kontrola živého cíle před prvním vložením, test idempotence a mobilního CTA. [Release 48076312664](https://github.com/Rastty/xfit-growth-os/actions/runs/48076312664) IN_PROGRESS, produkční zápis zatím nepotvrzen.
-- Priorita: ověřit #624 release; další práce na organických vstupech a měření, GSC/GA4/Affial výnos UNKNOWN.
+- [PR #624](https://github.com/Rastty/xfit-growth-os/pull/624) MERGED `549531992b92106e173c0a735e5bfec4572f5da1`, exact-head CI 48076184878 SUCCESS: WP #26154, kontextový blok na ověřený WP #280 (HIIT). Praktická volba intervalů, času a pohybu bez povinného nákupu. Přesná jednorázová migrace po existujícím training return bloku, ostatní redakční obsah zachován, původní pinned writer, immutable backup a exact public proof. Kontrola živého cíle před prvním vložením, test idempotence a mobilního CTA. [Release 48076312664](https://github.com/Rastty/xfit-growth-os/actions/runs/48076312664) SUCCESS: WP #26154, 9 karet, 1 content-only POST, immutable backup + exact public readback + preview/live 375 PASS, EQUIPMENT_HIIT_ROUTE_MOBILE_VERIFIED. Neopakovat POST.
+- Priorita: ověřený #624 release; další práce na organických vstupech a měření, GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — historický HIIT článek
 
