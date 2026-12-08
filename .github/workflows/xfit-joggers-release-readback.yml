@@ -1,0 +1,60 @@
+name: XFIT Joggers Release Readback
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-joggers-release-readback.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-joggers-original
+          run-id: 48034860602
+          github-token: ${{ github.token }}
+          path: reports/original
+      - name: Compare original backup and intended content (GET only)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.xfit_legacy_mens_joggers import read,sha,revised,URL,TITLE,MARKER,TARGET
+          from scripts.wp_publish import verify_public,editorial_links,PublishError
+          from scripts.xfit_legacy_mat_release import stable_metadata
+          saved=json.loads(Path("reports/original/xfit-legacy-joggers-original.json").read_text())
+          old=saved["before"]
+          expected,words,coupons=revised(old["content"]["raw"],old["content"]["rendered"])
+          if old["id"]!=2757 or saved["schema"]!=1 or saved["wordpress_writes"]!=0 or sha(expected)!=saved["after_sha"] or sha(old["content"]["raw"])!=saved["before_sha"] or coupons!=3:
+              raise PublishError("Original backup mismatch")
+          actual=read()
+          if actual["id"]!=2757: raise PublishError("Wrong post")
+          raw=actual["content"]["raw"]
+          metadata_same=stable_metadata(old)==stable_metadata(actual)
+          state="EXACT_NEW" if raw==expected else ("EXACT_OLD" if raw==old["content"]["raw"] else "OTHER")
+          print(json.dumps({"state":"JOGGERS_READBACK","post_id":2757,"body_state":state,"metadata_exact":metadata_same,"marker":MARKER in raw,"target":TARGET in editorial_links(raw),"wordpress_writes":0}))
+          verify_public(URL,TITLE,actual["content"]["rendered"])
+          print(json.dumps({"state":"JOGGERS_PUBLIC_READBACK_VERIFIED","post_id":2757,"body_state":state,"metadata_exact":metadata_same,"wordpress_writes":0}))
+          if state=="EXACT_NEW" and metadata_same:
+              from scripts.xfit_public_coupon_watch import probe
+              p=probe(2757, "panske-fitness-teplaky-jake-jsou-dulezite-funkce-a-vlastnosti")
+              if p.get("state")!="PUBLIC_NO_COUPON_OBSERVED" or p.get("visible_mentions")!=0: raise PublishError("Coupon still observed")
+              print("JOGGERS_PRIOR_RELEASE_VERIFIED")
+          PY
