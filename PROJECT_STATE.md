@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — šejkry a koktejly
 
-- [PR #617](https://github.com/Rastty/xfit-growth-os/pull/617) OPEN: stávající WP #26176, přesný blok obousměrného propojení na ověřený WP #406, praktická volba šejkr vs mixér a model ceny 29,20 Kč. Existující pinned refresh, kontrola cíle před první změnou, immutable backup a idempotence; zachování redakčního obsahu mimo blok. CI čeká. Merge a produkční zápis pozastaveny do potvrzení autorizovaného WP přístupu po HTTP 401. Žádný nový WordPress zápis v tomto cyklu.
+- [PR #617](https://github.com/Rastty/xfit-growth-os/pull/617) OPEN: stávající WP #26176, přesný blok obousměrného propojení na ověřený WP #406, praktická volba šejkr vs mixér a model ceny 29,20 Kč. Existující pinned refresh, kontrola cíle před první změnou, immutable backup a idempotence; zachování redakčního obsahu mimo blok. Exact-head CI 48035789758 SUCCESS. Merge a produkční zápis pozastaveny do potvrzení autorizovaného WP přístupu po HTTP 401. Žádný nový WordPress zápis v tomto cyklu.
 - Priorita: ověřit autorizovaný REST GET existujícím schváleným přístupem; pokud stále 401, vlastník prověří WP application password a oprávnění. Poté #617 release a oddělené GET-only srovnání WP #2757 s immutable zálohou, bez automatického opakování rezervovaného zápisu. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — pánské fitness tepláky
