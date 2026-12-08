@@ -9,6 +9,8 @@ on:
       - 'scripts/xfit_feed_ingest.py'
       - 'scripts/xfit_multishop_readiness.py'
       - 'tests/test_multishop_readiness.py'
+      - 'scripts/xfit_gymbeam_source_screen.py'
+      - 'tests/test_gymbeam_source_screen.py'
   schedule:
     - cron: '23 4 * * *'
 permissions:
@@ -107,5 +109,20 @@ jobs:
           path: |
             reports/affiliate-feed-summary.json
             reports/xfit-multishop-source-readiness.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Screen optional approved GymBeam source (read-only)
+        env:
+          XFIT_GYMBEAM_FEED_ENABLED: ${{ vars.XFIT_GYMBEAM_FEED_ENABLED }}
+          XFIT_GYMBEAM_FEED_HOST: ${{ vars.XFIT_GYMBEAM_FEED_HOST }}
+          XFIT_GYMBEAM_FEED_CONTRACT: ${{ vars.XFIT_GYMBEAM_FEED_CONTRACT }}
+          XFIT_GYMBEAM_FEED_URL: ${{ secrets.XFIT_GYMBEAM_FEED_URL }}
+        run: python -m scripts.xfit_gymbeam_source_screen
+      - name: Preserve optional aggregate second source screen
+        if: vars.XFIT_GYMBEAM_FEED_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xfit-gymbeam-source-screen
+          path: reports/xfit-gymbeam-source-screen.json
           retention-days: 7
           if-no-files-found: error
