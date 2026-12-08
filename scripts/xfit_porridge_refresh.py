@@ -87,6 +87,10 @@ def snapshot():
     doc = fresh_document()
     old, modified = read_source()
     new = splice(old, doc["content"])
+    if 'id="xfit-breakfast-basket"' in new and 'id="xfit-breakfast-basket"' not in old:
+        from scripts.xfit_nuts_seeds_refresh import read_source as read_seeds, URL as SEED_URL, TITLE as SEED_TITLE
+        seed_raw,_=read_seeds()
+        verify_public(SEED_URL,SEED_TITLE,seed_raw)
     if SNAPSHOT.exists():
         raise PublishError("Refusing to overwrite prewrite backup")
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
