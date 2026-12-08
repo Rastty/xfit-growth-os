@@ -1,5 +1,5 @@
 import unittest
-from scripts.xfit_cooking_oil_comparison import cooking_oil_kind, volume_ml, shortlist, build_document
+from scripts.xfit_cooking_oil_comparison import cooking_oil_kind, volume_ml, shortlist, build_document, displayed_rows, whole_pack_cost
 from scripts.wp_publish import PublishError
 from test_equipment_comparison import item
 from test_plant_comparison import BASE,SAMPLE,catalog
@@ -36,3 +36,15 @@ class CookingOilTests(unittest.TestCase):
         self.assertIn('150 ml: 67,50 Kč',body)
         self.assertIn('href="#xfit-oil-compare-olive"',body)
         self.assertNotIn('data-xfit-oil-kind="avocado"',body)
+
+    def test_three_distinct_purchase_minima(self):
+        rows = [
+            {"id":"1","title":"A","price":180,"unit_price":45,"volume":400},
+            {"id":"2","title":"B","price":130,"unit_price":65,"volume":200},
+            {"id":"3","title":"C","price":100,"unit_price":67,"volume":150},
+            {"id":"4","title":"D","price":40,"unit_price":80,"volume":50},
+        ]
+        self.assertEqual([r["id"] for r in displayed_rows(rows)],["1","3","4"])
+        self.assertEqual(whole_pack_cost({"volume":100,"price":90}),(2,180,50))
+        self.assertEqual(whole_pack_cost({"volume":150,"price":120}),(1,120,0))
+        self.assertEqual(displayed_rows([]),[])

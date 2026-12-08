@@ -45,6 +45,12 @@ async function main() {
       assert.equal(moneyValue(await tile.locator('[data-xfit-pack-min]').textContent()),Math.min(...packs));
       assert.equal(moneyValue(await tile.locator('[data-xfit-unit-min]').textContent()),Math.min(...units));
       assert.equal(moneyValue(await tile.locator('[data-xfit-portion-min]').textContent()),Math.min(...portions));
+      const checkoutValues=(await target.locator('[data-xfit-oil-checkout]').allTextContents()).map(t=>moneyValue(t.split(':')[1]));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-oil-checkout-nav]').textContent()),Math.min(...checkoutValues));
+      assert.equal(moneyValue(await target.locator('[data-xfit-oil-checkout-min]').textContent()),Math.min(...checkoutValues));
+      const winner=await target.locator('[data-xfit-oil-best-checkout] a').getAttribute('href');
+      const index=(await target.locator('a[data-xfit-oil-compare]').evaluateAll(xs=>xs.map(a=>a.getAttribute('href')))).indexOf(winner);
+      assert.ok(index>=0&&checkoutValues[index]===Math.min(...checkoutValues));
     }
     const choices=overviews.locator('a[data-xfit-oil-compare]');
     assert.equal(await choices.count(),links.length);
@@ -66,6 +72,10 @@ async function main() {
       const volume=Number(rawPack.split('ml')[0].replace(/\s/g,''));
       const batch=moneyValue((await choice.locator('[data-xfit-compare-batch]').textContent()).split(':')[1]);
       assert.ok(Math.abs(batch-moneyValue(pack)*150/volume)<0.011);
+      const count=Math.ceil(150/volume);
+      assert.ok(volume>0&&moneyValue(pack)>0);
+      assert.ok(Math.abs(moneyValue((await choice.locator('[data-xfit-oil-checkout]').textContent()).split(':')[1])-moneyValue(pack)*count)<0.011);
+      assert.equal(normal(await choice.locator('[data-xfit-oil-packs]').textContent()),'Balení: '+count+' · zůstane '+(count*volume-150)+' ml');
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -77,7 +87,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/cooking_oil-'+phase+'.png'});
-    console.log(JSON.stringify({state:'COOKING_OIL_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,batch_cost_verified:true,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'COOKING_OIL_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,batch_cost_verified:true,whole_pack_checkout_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('COOKING_OIL_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').split('\n')[0].slice(0,120));process.exitCode=2;});
