@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — historický vstup proteinové koktejly
 
-- [PR #614](https://github.com/Rastty/xfit-growth-os/pull/614) OPEN: existující URL https://xfit.cz/proteinove-koktejly/ (veřejný článek 13.9.2018, šest původních receptů a atribuce). Přidán původní praktický blok, 1800+ word gate, 4 navigační volby, cena porce/bílkovin a skutečné nákupy balení pro pět modelových příprav, 3 relevantní poradci whey/másla/šejkry; nezávislé EU/FSA zdroje, bez zdravotních slibů. Append-only, exact unique slug/title + šest veřejně ověřených anchorů, původní raw byte-for-byte, metadata i odkazy zachovány, immutable backup, exact readback, jeden POST bez retry. WP ID a produkční stav zatím nepotvrzeny; CI čeká. Skutečná organická návštěvnost neznámá.
+- [PR #614](https://github.com/Rastty/xfit-growth-os/pull/614) MERGED `c326052a82c7664cde0758fde0e80d841f2ec347`, exact-head CI 48032768194 SUCCESS: existující URL https://xfit.cz/proteinove-koktejly/ (veřejný článek 13.9.2018, šest původních receptů a atribuce). Přidán původní praktický blok, 1800+ word gate, 4 navigační volby, cena porce/bílkovin a skutečné nákupy balení pro pět modelových příprav, 3 relevantní poradci whey/másla/šejkry; nezávislé EU/FSA zdroje, bez zdravotních slibů. Append-only, exact unique slug/title + šest veřejně ověřených anchorů, původní raw byte-for-byte, metadata i odkazy zachovány, immutable backup, exact readback, jeden POST bez retry. [Release 48032860915](https://github.com/Rastty/xfit-growth-os/actions/runs/48032860915) QUEUED; WP ID a produkční zápis zatím nepotvrzeny. Skutečná organická návštěvnost neznámá.
 - Priorita: ověřit #614 exact CI a release, následně relevantní další unikátní archivní vstupy; GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — rozpočtová navigace a sladidla
