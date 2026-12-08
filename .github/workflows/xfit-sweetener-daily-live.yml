@@ -1,5 +1,9 @@
 name: XFIT Sweetener Daily Live Refresh
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-sweetener-daily-live.yml'
   schedule:
     - cron: '03 8 * * *'
   workflow_dispatch:
@@ -64,5 +68,39 @@ jobs:
         with:
           name: sweetener-refresh-mobile
           path: reports/browser-qa/sweetener-*.png
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Capture current hub only after successful sweetener release
+        if: github.event_name == 'push'
+        run: python -m scripts.xfit_beginner_baking_budget_hub snapshot
+      - name: Preserve exact original hub
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-baking-budget-original
+          path: reports/backups/xfit-beginner-baking-budget-20261208.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Preview revised eighteen-choice hub
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          from scripts.xfit_beginner_baking_budget_hub import V2_NAV, NEW_NAV
+          from pathlib import Path
+          Path("reports/beginner-baking-budget-preview.html").write_text(V2_NAV+NEW_NAV,encoding="utf-8")
+          PY
+          node tests/beginner_baking_budget_mobile.cjs preview
+      - name: Apply exact hub update and verify public readback
+        if: github.event_name == 'push'
+        run: python -m scripts.xfit_beginner_baking_budget_hub apply
+      - name: Verify actual eighteen-choice navigation
+        if: github.event_name == 'push'
+        run: node tests/beginner_baking_budget_mobile.cjs live
+      - name: Preserve hub mobile evidence
+        if: always() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: beginner-baking-budget-mobile
+          path: reports/browser-qa/beginner-baking-budget-*.png
           retention-days: 7
           if-no-files-found: ignore
