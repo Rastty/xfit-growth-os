@@ -98,7 +98,11 @@ async function main() {
     const basket=page.locator('#xfit-breakfast-basket');
     assert.equal(await basket.count(),expectedBasket);
     if(expectedBasket){
-      assert.equal(normal(await basket.textContent()),normal(expectedBasketText));
+      // WordPress inserts formatting whitespace between HTML nodes (proven by
+      // read-only run 48086813994); preserve all non-whitespace content.
+      // Individual price, quantity, link and layout assertions below stay exact.
+      const contentCharacters=t=>t.replace(/\s+/gu,'');
+      assert.equal(contentCharacters(await basket.textContent()),contentCharacters(expectedBasketText),'Basket content differs beyond formatting whitespace');
       assert.equal(await nav.locator('a[href="#xfit-breakfast-basket"]').count(),1);
       const scenarios=basket.locator('details[data-xfit-basket-scenario]');
       assert.equal(await scenarios.count(),2);

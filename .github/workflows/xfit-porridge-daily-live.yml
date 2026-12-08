@@ -6,10 +6,8 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/xfit-porridge-daily-live.yml'
       - 'scripts/xfit_porridge_comparison.py'
       - 'scripts/xfit_porridge_refresh.py'
-      - 'tests/porridge_comparison_mobile.cjs'
 permissions:
   contents: read
   actions: read
