@@ -32,6 +32,9 @@ GROUPS = {
     "rice": "Rýžová mouka",
     "oat": "Ovesná mouka",
     "buckwheat": "Pohanková mouka",
+    "chickpea": "Cizrnová mouka",
+    "flax": "Lněná mouka",
+    "pumpkin": "Dýňová mouka",
 }
 PRICE_LIMIT = Decimal("1500")
 
@@ -50,6 +53,9 @@ def flour_kind(row):
         "rice": r"\b(?:ryz\w*|rice)\b",
         "oat": r"\b(?:oves\w*|oat)\b",
         "buckwheat": r"\b(?:pohank\w*|buckwheat)\b",
+        "chickpea": r"\b(?:cizrnov\w*|chickpea)\b",
+        "flax": r"\b(?:lnen\w*|flaxseed|linseed)\b",
+        "pumpkin": r"\b(?:dynov\w*|pumpkin)\b",
     }.items() if re.search(pattern,title)]
     return kinds[0] if len(kinds)==1 else None
 
@@ -139,12 +145,21 @@ def category_nav(groups):
             '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 50 g je jen cenový přepočet, nikoli poměr náhrady jiné mouky. Ceny bez dopravy; skutečný sklad neověřen.</p></nav>')
 
 
+MODEL_PURCHASE_GRAMS = 500
+
+
+def whole_pack_cost(row):
+    packs = (MODEL_PURCHASE_GRAMS + row["mass"] - 1) // row["mass"]
+    return packs, row["price"] * packs, packs * row["mass"] - MODEL_PURCHASE_GRAMS
+
+
 def group_overview(rows, kind, start):
     """Compare exactly the selected packages; distinguish upfront and unit price."""
     minimum = min(row["price"] for row in rows)
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-flour-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-flour-offer-' + str(index) +
@@ -154,12 +169,17 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">50 g: '+money((row["price"]*50/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
             '<span data-xfit-compare-month style="display:block;font-size:.85em;">10 × 50 g: '+money((row["price"]*500/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (spotřebované množství)</span>'
+            '<span data-xfit-flour-checkout style="display:block;font-size:.9em;font-weight:700;">Nákup alespoň 500 g: '+money(checkout)+'</span>'
+            '<span data-xfit-flour-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], i))
+    best = rows[winner]
     return (
         '<section id="xfit-flour-compare-' + kind + '" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">10 × 50 g: cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': 10 × 50 g je cena spotřeby. Nákup alespoň 500 g počítá celá balení stejného výrobku, nikoli doporučenou spotřebu. Bez dopravy.</p>'
+        '<p data-xfit-flour-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 500 g v této skupině:</strong> <a data-google-vignette="false" href="#xfit-flour-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-flour-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 

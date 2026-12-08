@@ -11,7 +11,7 @@ async function main() {
     const page = await browser.newPage({viewport:{width:375,height:812},deviceScaleFactor:1});
     await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+doc.content+'</body></html>');
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
-    assert.ok(links.length >= 2 && links.length <= 21);
+    assert.ok(links.length >= 2 && links.length <= 30);
     const expectedNav=await page.locator('#xfit-flour-nav [data-xfit-flour-kind]').allTextContents();
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
@@ -33,7 +33,7 @@ async function main() {
     const actual = await cards.locator('a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.equal(JSON.stringify(actual),JSON.stringify(links),'CTA destinations differ');
     const overviews = page.locator('section[id^="xfit-flour-compare-"]');
-    assert.ok(await overviews.count()>=1 && await overviews.count()<=7);
+    assert.ok(await overviews.count()>=1 && await overviews.count()<=10);
     const tiles=nav.locator('[data-xfit-flour-kind]');
     const clean=t=>t.replace(/\s+/gu,' ').trim();
     assert.deepEqual((await tiles.allTextContents()).map(clean),expectedNav.map(clean));
@@ -68,6 +68,10 @@ async function main() {
       const mass=Number(rawPack.split('g')[0].replace(/\s/g,''));
       const monthly=moneyValue((await choice.locator('[data-xfit-compare-month]').textContent()).split(':')[1]);
       assert.ok(Math.abs(monthly-moneyValue(pack)*500/mass)<0.011);
+      const packs=Math.ceil(500/mass);
+      const checkout=moneyValue((await choice.locator('[data-xfit-flour-checkout]').textContent()).split(':')[1]);
+      assert.ok(Math.abs(checkout-moneyValue(pack)*packs)<0.011);
+      assert.equal(normal(await choice.locator('[data-xfit-flour-packs]').textContent()),'Balení: '+packs+' · zůstane '+(packs*mass-500)+' g');
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -76,10 +80,19 @@ async function main() {
       const overflow=await c.evaluate(el=>el.scrollWidth>el.clientWidth+2);
       assert.equal(overflow,false,'Card horizontal overflow');
     }
+    for(const overview of await overviews.all()){
+      const offers=overview.locator('a[data-xfit-flour-compare]');
+      const prices=(await offers.locator('[data-xfit-flour-checkout]').allTextContents()).map(t=>moneyValue(t.split(':')[1]));
+      const minimum=moneyValue(await overview.locator('[data-xfit-flour-checkout-min]').textContent());
+      assert.equal(minimum,Math.min(...prices));
+      const winner=await overview.locator('[data-xfit-flour-best-checkout] a').getAttribute('href');
+      const index=(await offers.evaluateAll(xs=>xs.map(a=>a.getAttribute('href')))).indexOf(winner);
+      assert.ok(index>=0&&prices[index]===minimum);
+    }
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/flour-'+phase+'.png'});
-    console.log(JSON.stringify({state:'FLOUR_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,model_cost_verified:true,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'FLOUR_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,model_cost_verified:true,whole_pack_checkout_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('FLOUR_MOBILE_QA_FAILED: '+error.name+': '+String(error.message||'').split('\n')[0].slice(0,120));process.exitCode=2;});

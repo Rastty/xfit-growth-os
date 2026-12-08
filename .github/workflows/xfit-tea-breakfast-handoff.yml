@@ -26,6 +26,18 @@ jobs:
           python-version: '3.12'
       - name: Validate existing release safeguards
         run: python -m unittest discover -s tests -v
+      - name: Prove prior requested block absent before fresh reviewed attempt
+        run: |
+          python - <<'PY'
+          from scripts.xfit_tea_breakfast_handoff import read, HANDOFF, TARGET, URL, TITLE
+          from scripts.wp_publish import editorial_links, verify_public, PublishError
+          row=read()
+          raw=row['content']['raw']
+          if HANDOFF in raw or TARGET in editorial_links(raw):
+              raise PublishError('Prior requested block no longer absent; no write')
+          verify_public(URL,TITLE,row['content']['rendered'])
+          print('TEA_BREAKFAST_CONFIRMED_ABSENT; wordpress_writes=0')
+          PY
       - name: Capture reviewed exact existing article and destination
         run: python -m scripts.xfit_tea_breakfast_handoff snapshot
       - name: Immutable original

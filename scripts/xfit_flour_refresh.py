@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-from scripts.xfit_flour_comparison import CATALOG, PREPARED, SLUG, URL, build_document
+from scripts.xfit_flour_comparison import CATALOG, PREPARED, SLUG, URL, GROUPS, build_document
 from scripts.xfit_catalog_retrieval import verified_catalog_fetch_time
 from scripts.xfit_editorial_gate import check_document
 from scripts.wp_publish import (
@@ -20,7 +20,7 @@ SNAPSHOT = Path("reports/backups/xfit-flour-before-refresh.json")
 RETRIEVAL = re.compile(r'<p class="xfit-feed-retrieval"><small>[^<]*(?:<strong>[^<]+</strong>)[^<]*</small></p>')
 END = '<h2 id="xfit-flour-no-buy">Kdy nepotřebujete kupovat alternativní mouku</h2>'
 NAV = re.compile(r'<nav id="xfit-flour-nav"[^>]*>.*?</nav>', re.S)
-HEADING = re.compile(r'<h2 id="xfit-flour-(?:almond|coconut|walnut|hemp|rice|oat|buckwheat)">[^<]+</h2>')
+HEADING = re.compile(r'<h2 id="xfit-flour-(?:' + "|".join(re.escape(k) for k in GROUPS) + r')">[^<]+</h2>')
 MAX_BYTES = 400000
 
 
@@ -40,7 +40,7 @@ def segments(body):
         raise PublishError("Invalid flour block order")
     block=body[begin:end]
     count=block.count('class="xfit-product-card"')
-    if not 2<=count<=21 or block.count('rel="sponsored nofollow noopener noreferrer"')!=count:
+    if not 2<=count<=3*len(GROUPS) or block.count('rel="sponsored nofollow noopener noreferrer"')!=count:
         raise PublishError("Unexpected flour card count")
     return dates[0].span(),navs[0].span(),(begin,end)
 
