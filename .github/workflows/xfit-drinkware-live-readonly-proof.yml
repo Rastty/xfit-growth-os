@@ -1,0 +1,59 @@
+name: XFIT Drinkware Live Read-only Proof
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-drinkware-live-readonly-proof.yml'
+      - 'tests/drinkware_comparison_mobile.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Capture current exact owned source, GET only
+        run: |
+          python - <<'PY'
+          import json
+          from scripts.xfit_drinkware_refresh import read_source, PREPARED, URL, TITLE
+          from scripts.wp_publish import verify_public, PublishError
+          raw,_=read_source()
+          if raw.count('id="xfit-shaker-start-budget"')!=1:
+              raise PublishError("Expected starter budget not present")
+          verify_public(URL,TITLE,raw)
+          PREPARED.parent.mkdir(parents=True,exist_ok=True)
+          PREPARED.write_text(json.dumps({"content":raw}),encoding="utf-8")
+          print('DRINKWARE_STARTER_AUTHENTICATED_PUBLIC_GET_VERIFIED; wordpress_writes=0')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps --only-shell chromium
+      - name: Verify live exact price and link parity without writes
+        run: node tests/drinkware_comparison_mobile.cjs live
+      - name: Preserve screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drinkware-starter-get-only-mobile
+          path: reports/browser-qa/drinkware-live.png
+          retention-days: 7
+          if-no-files-found: ignore

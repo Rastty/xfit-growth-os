@@ -61,7 +61,10 @@ async function main() {
     const starter=page.locator('#xfit-shaker-start-budget');
     assert.equal(await starter.count(),expectedStarter);
     if(expectedStarter){
-      assert.equal(normal(await starter.textContent()),normal(expectedStarterText));
+      // WP can insert whitespace between adjacent markup nodes; compare
+      // complete content characters and independently check numeric values.
+      const contentCharacters=t=>t.replace(/\s+/gu,'');
+      assert.equal(contentCharacters(await starter.textContent()),contentCharacters(expectedStarterText),'Starter content differs beyond formatting whitespace');
       assert.equal(await purpose.locator('a[href="#xfit-shaker-start-budget"]').count(),1);
       const scenarios=starter.locator('details[data-xfit-starter-scenario]');
       assert.equal(await scenarios.count(),2);
