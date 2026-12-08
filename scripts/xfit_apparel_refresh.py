@@ -107,6 +107,12 @@ def snapshot():
     doc = fresh_document()
     old, modified = read_source()
     new = splice(old, doc["content"])
+    from scripts.xfit_legacy_mens_joggers import URL as JOGGERS_URL, TITLE as JOGGERS_TITLE, MARKER as JOGGERS_MARKER, read as read_joggers
+    if JOGGERS_URL in editorial_links(new) and JOGGERS_URL not in editorial_links(old):
+        target = read_joggers()
+        if target["id"] != 2757 or target["content"]["raw"].count(JOGGERS_MARKER)!=1:
+            raise PublishError("Reviewed joggers guide not verified")
+        verify_public(JOGGERS_URL,JOGGERS_TITLE,target["content"]["rendered"])
     if SNAPSHOT.exists():
         raise PublishError("Refusing to overwrite prewrite backup")
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
