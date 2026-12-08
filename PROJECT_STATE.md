@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — distribuce nového poradce koření
 
-- [PR #605](https://github.com/Rastty/xfit-growth-os/pull/605) OPEN, 6 souborů: kontextový blok do existujícího receptu slaných lívanců WP #3962, sedmnáctá cesta v přesném budget hubu WP #25458, úzce omezený google-anno-skip na potravinový rozhodovací blok. Příčina předchozí DOM odchylky nedoložena; nová kontrola zachovává plné přesné hrefs a pořadí, normalizuje jen mezery, přidává anonymní rozdílové logy. Dva samostatné source-CAS release joby, stejný lock, zálohy. CI/merge/produkční zápisy zatím nepotvrzeny.
+- [PR #605](https://github.com/Rastty/xfit-growth-os/pull/605) MERGED `49e5eff8e03176b84c2ecc877d297ac8702ddfc2`, exact-head CI 48025336325 SUCCESS, 6 souborů: kontextový blok do existujícího receptu slaných lívanců WP #3962, sedmnáctá cesta v přesném budget hubu WP #25458, úzce omezený google-anno-skip na potravinový rozhodovací blok. Příčina předchozí DOM odchylky nedoložena; nová kontrola zachovává plné přesné hrefs a pořadí, normalizuje jen mezery, přidává anonymní rozdílové logy. Dva samostatné source-CAS release joby, stejný lock, zálohy. [Recipe release 48025421981](https://github.com/Rastty/xfit-growth-os/actions/runs/48025421981) IN_PROGRESS, [hub release 48025422057](https://github.com/Rastty/xfit-growth-os/actions/runs/48025422057) PENDING, oba produkční zápisy zatím nepotvrzeny. Vyhodnotit receipts, neopakovat POST.
 - Priorita: dokončit přesný CI a release receipts, poté další skutečně nový záměr podle katalogu nebo další vysoce relevantní redakční vstup. Provize a druhý prodejce UNKNOWN.
 
 ## TURBO 8.12. — nový poradce koření na vaření
