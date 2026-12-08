@@ -12,6 +12,8 @@ async function main() {
     await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'+doc.content+'</body></html>');
     const links = await page.locator('article.xfit-product-card a[rel~="sponsored"]').evaluateAll(els=>els.map(a=>a.href));
     assert.ok(links.length >= 2 && links.length <= 21);
+    const expectedBasket=await page.locator('#xfit-breakfast-basket').count();
+    const expectedBasketText=expectedBasket?await page.locator('#xfit-breakfast-basket').textContent():null;
     const expectedNav=await page.locator('#xfit-porridge-nav [data-xfit-porridge-kind]').allTextContents();
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
@@ -92,6 +94,48 @@ async function main() {
       assert.ok(box && box.height>=44 && box.x>=-1 && box.x+box.width<=376,'CTA geometry');
       const overflow=await c.evaluate(el=>el.scrollWidth>el.clientWidth+2);
       assert.equal(overflow,false,'Card horizontal overflow');
+    }
+    const basket=page.locator('#xfit-breakfast-basket');
+    assert.equal(await basket.count(),expectedBasket);
+    if(expectedBasket){
+      assert.equal(normal(await basket.textContent()),normal(expectedBasketText));
+      assert.equal(await nav.locator('a[href="#xfit-breakfast-basket"]').count(),1);
+      const scenarios=basket.locator('details[data-xfit-basket-scenario]');
+      assert.equal(await scenarios.count(),2);
+      for(const scenario of await scenarios.all()){
+        const n=Number(await scenario.getAttribute('data-xfit-basket-scenario'));
+        assert.ok([5,30].includes(n));
+        await scenario.locator('summary').click();
+        const lines=await scenario.locator('[data-xfit-basket-line]').all();
+        assert.equal(lines.length,2);
+        let checkout=0,consumed=0;
+        for(const [i,l] of lines.entries()){
+          const grams=Number(await l.getAttribute('data-needed'));
+          const mass=Number(await l.getAttribute('data-mass'));
+          const price=Number(await l.getAttribute('data-price'));
+          assert.equal(grams,n*(i===0?50:10));
+          assert.ok(mass>0&&price>0);
+          const packs=Math.ceil(grams/mass);
+          const cost=packs*price;
+          assert.equal(Number(await l.locator('[data-xfit-basket-packs]').textContent()),packs);
+          assert.equal(Number(await l.locator('[data-xfit-basket-left]').textContent()),packs*mass-grams);
+          assert.ok(Math.abs(moneyValue(await l.locator('[data-xfit-basket-checkout]').textContent())-cost)<0.011);
+          const use=Math.round(price*grams/mass*100+1e-8)/100;
+          assert.ok(Math.abs(moneyValue(await l.locator('[data-xfit-basket-consumed]').textContent())-use)<0.011);
+          if(i===0)assert.ok(Math.abs(moneyValue(await scenario.locator('[data-xfit-basket-grain-total]').textContent())-cost)<0.011);
+          checkout+=cost;consumed+=use;
+        }
+        assert.ok(Math.abs(moneyValue(await scenario.locator('[data-xfit-basket-total]').textContent())-checkout)<0.011);
+        assert.ok(Math.abs(moneyValue(await scenario.locator('[data-xfit-basket-use-total]').textContent())-consumed)<0.011);
+        assert.equal(await scenario.evaluate(el=>el.scrollWidth>el.clientWidth+2),false);
+      }
+      const a=basket.locator('a[href="https://xfit.cz/xfit-os-orechy-a-seminka-porovnani/"]');
+      assert.equal(await a.count(),1);
+      const box=await a.boundingBox();
+      assert.ok(box&&box.height>=44&&box.x>=-1&&box.x+box.width<=376);
+      console.log(JSON.stringify({state:'PORRIDGE_BREAKFAST_BASKET_'+phase.toUpperCase()+'_VERIFIED',scenarios:2,merchant_clicks:0}));
+    }else{
+      assert.equal(await nav.locator('a[href="#xfit-breakfast-basket"]').count(),0);
     }
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();

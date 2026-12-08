@@ -115,7 +115,7 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
-def category_nav(groups):
+def category_nav(groups, has_basket=False):
     """Show price minima only for the offers visitors can actually see."""
     tiles = []
     for kind, heading in GROUPS.items():
@@ -139,7 +139,7 @@ def category_nav(groups):
     return ('<nav id="xfit-porridge-nav" class="google-anno-skip" aria-label="Druhy kaší" style="box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 8px;"><strong>Vyberte surovinu a porovnejte rozpočet na snídani</strong></p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div>'
-            '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 50 g suché směsi bez mléka, ovoce a dopravy. Skutečný sklad není potvrzen. Máte-li doma vhodné vločky, nic dalšího kupovat nemusíte.</p></nav>')
+            '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 50 g suché směsi bez mléka, ovoce a dopravy. Skutečný sklad není potvrzen. Máte-li doma vhodné vločky, nic dalšího kupovat nemusíte.</p>' + ('<p style="margin:8px 0 0;"><a data-google-vignette="false" href="#xfit-breakfast-basket" style="display:block;min-height:44px;box-sizing:border-box;padding:12px;border-radius:8px;background:#115e59;color:white;text-decoration:none;font-weight:700;">Spočítat společný nákup kaše a přísady →</a></p>' if has_basket else '') + '</nav>')
 
 
 def whole_pack_cost(row):
@@ -179,15 +179,64 @@ def group_overview(rows, kind, start):
     )
 
 
+def basket_line(row, grams):
+    """Integer package count, exact checkout, rounded consumed cost."""
+    packs = (grams + row["mass"] - 1) // row["mass"]
+    return {"packs": packs, "checkout": row["price"] * packs,
+            "left": packs * row["mass"] - grams,
+            "consumed": (row["price"] * grams / row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)}
+
+
+def breakfast_basket(groups, catalog, base, sample):
+    from scripts.xfit_nuts_seeds_comparison import shortlist as seed_shortlist, GROUPS as SEED_GROUPS, URL as SEED_URL
+    seeds = seed_shortlist(catalog, base, sample)
+    # Choose a named non-protein porridge and named seed/nut in fixed editorial
+    # order, not a purported nutrition/price ranking across dissimilar foods.
+    grain = next((kind for kind in ("oat","rice","buckwheat","millet","corn","barley") if groups.get(kind)), None)
+    topping = next((kind for kind in ("sunflower","pumpkin","almond","walnut","cashew") if seeds.get(kind)), None)
+    if not grain or not topping:
+        return ""
+    grain_rows = groups[grain][:3]
+    seed_rows = seeds[topping][:3]
+    # Keep model and existing public advisor aligned to displayed eligible families.
+    def line(rows, amount):
+        winner = min(rows, key=lambda row: (basket_line(row,amount)["checkout"],row["price"],row["id"]))
+        return winner, basket_line(winner,amount)
+    def render_line(role, row, cost, amount):
+        return ('<div data-xfit-basket-line="'+role+'" data-mass="'+str(row["mass"])+'" data-price="'+str(row["price"])+'" data-needed="'+str(amount)+'" '
+                'style="padding:10px;border:1px solid #dbe5e2;border-radius:8px;overflow-wrap:anywhere;min-width:0;">'
+                '<p style="margin:0 0 6px"><strong>'+html.escape(row["title"])+'</strong></p>'
+                '<p style="margin:0">Balení '+str(row["mass"])+' g za '+money(row["price"])+' · potřebujete '+str(amount)+' g.</p>'
+                '<p style="margin:6px 0 0">Počet balení: <strong data-xfit-basket-packs>'+str(cost["packs"])+'</strong> · výdaj: <strong data-xfit-basket-checkout>'+money(cost["checkout"])+'</strong> · zůstane <span data-xfit-basket-left>'+str(cost["left"])+'</span> g.</p>'
+                '<p style="margin:4px 0 0">Cena spotřeby: <span data-xfit-basket-consumed>'+money(cost["consumed"])+'</span></p></div>')
+    scenarios=[]
+    for n in (5,30):
+        g,gcost=line(grain_rows,50*n)
+        s,scost=line(seed_rows,10*n)
+        if g["id"]==s["id"] or g["source_url"]==s["source_url"] or (g.get("ean") and g["ean"]==s.get("ean")):
+            return ""
+        scenarios.append('<details data-xfit-basket-scenario="'+str(n)+'" style="border:1px solid #b9d1c8;border-radius:10px;padding:12px;margin:10px 0;background:#fff;">'
+            '<summary style="cursor:pointer;min-height:44px;box-sizing:border-box;padding:8px 0;font-weight:700;color:#115e59;">'+str(n)+' příprav · obě suroviny za '+money(gcost["checkout"]+scost["checkout"])+'</summary>'
+            '<p>Model '+str(n)+' × 50 g kaše a volitelně '+str(n)+' × 10 g přísady.</p>'
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;">'+render_line("grain",g,gcost,50*n)+render_line("topping",s,scost,10*n)+'</div>'
+            '<p>Jen kaše: <strong data-xfit-basket-grain-total>'+money(gcost["checkout"])+'</strong>. Kaše s přísadou: <strong data-xfit-basket-total>'+money(gcost["checkout"]+scost["checkout"])+'</strong>. Cena spotřebovaného množství obou: <strong data-xfit-basket-use-total>'+money(gcost["consumed"]+scost["consumed"])+'</strong> (součet částek zaokrouhlených na haléře).</p></details>')
+    return ('<section id="xfit-breakfast-basket" class="google-anno-skip" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;overflow-wrap:anywhere;scroll-margin-top:100px;">'
+        '<h3>Společný rozpočet na pět nebo třicet příprav</h3>'
+        '<p>Model z aktuálně načteného katalogu jednoho prodejce: '+GROUPS[grain]+' a '+SEED_GROUPS[topping]+'. Pro každý rozsah vybíráme nejnižší výdaj za celá balení uvnitř zobrazených variant daného druhu. Nejde o doporučenou porci, nutričně nejlepší kombinaci ani srovnání celého trhu. Pokud máte přísadu doma, stačí případně koupit základ; pokud máte obě suroviny, nákup vynechte.</p>'
+        +''.join(scenarios)+'<p>Bez mléka, ovoce, dopravy a dalších surovin. Nejde o nákupní košík obchodu; ověřte konkrétní etiketu, alergeny, cenu a dostupnost. Přehledy se mohou aktualizovat v různou dobu.</p>'
+        '<a href="'+SEED_URL+'" data-google-vignette="false" style="display:block;min-height:44px;box-sizing:border-box;padding:12px;border:1px solid #115e59;border-radius:8px;background:#fff;color:#115e59;font-weight:700;text-decoration:none;">Porovnat ořechy a semínka podle druhu →</a></section>')
+
+
 def build_document(catalog, base, sample):
     groups=shortlist(catalog,base,sample)
     if len({urlsplit(row['source_url']).path.rstrip('/') for rows in groups.values() for row in rows}) < 2:
         raise PublishError("Need two distinct eligible food families with exact mass")
+    basket = breakfast_basket(groups,catalog,base,sample)
     parts=[
         '<p><strong>Jak vybrat instantní snídaňovou kaši?</strong> Nejdříve zvolte surovinu a zkontrolujte etiketu, pak porovnejte cenu suchého balení a modelové 50g porce. Pokud už máte doma vločky nebo jinou vhodnou obilovinu, nemusíte kupovat hotovou směs.</p>',
         catalog_retrieval_notice(catalog),
         '<p><strong>Rozsah:</strong> katalog jednoho prodejce NaMaximum.cz; ceny bez dopravy a poplatků. Skupiny určujeme podle názvu, nikoli laboratorní analýzy. Označení proteinová, rýžová nebo ovesná samo nepotvrzuje podíl suroviny, množství bílkovin, cukrů, vlákniny ani nepřítomnost alergenů.</p>',
-        category_nav(groups),
+        category_nav(groups,bool(basket)),
         '<h2>Jak rozhodnout mezi malým a velkým balením</h2>',
         '<p>Modelově: 500 g za 100 Kč vychází na 20 Kč za 100 g a 10 Kč za 50 g. Kilogram za 160 Kč vychází na 16 Kč za 100 g a 8 Kč za 50 g. Menší balení může být lepší pro vyzkoušení chuti, větší jen pokud ho spotřebujete. Nejde o ceny aktuálních produktů. Modelových 50 g není univerzální doporučená porce.</p>',
     ]
@@ -212,6 +261,8 @@ def build_document(catalog, base, sample):
                 '<p><small>Partnerský odkaz · Xfit.cz může získat provizi · NaMaximum.cz · nová karta.</small></p>'
                 '<p style="margin:auto 0 0;padding-top:8px;"><a href="'+html.escape(item["affiliate_url"],quote=True)+'" rel="sponsored nofollow noopener noreferrer" target="_blank" aria-label="Ověřit cenu a etiketu: '+attr+' (nová karta)" style="display:block;min-height:44px;box-sizing:border-box;padding:12px 10px;text-align:center;line-height:1.4;text-decoration:none;background-color:#116a70;color:#ffffff;border-radius:8px;font-weight:700;">Ověřit cenu a etiketu</a></p></article>')
         parts.append('</div><p><a data-google-vignette="false" href="#xfit-porridge-compare-'+kind+'" style="display:inline-block;padding:12px 0;">Zpět na cenový přehled</a></p>')
+    if basket:
+        parts.append(basket)
     parts += [
         '<h2>Co zkontrolovat na etiketě před nákupem</h2>',
         '<ul><li>Úplný seznam přísad, pořadí surovin a alergeny. Rýžová ani pohanková kaše automaticky neznamená bezlepkovou; při celiakii ověřte označení konkrétního výrobku.</li><li>Porovnejte bílkoviny, cukry, vlákninu, energii a sůl na stejných 100 g suchého produktu. Údaj o cukrech sám nerozlišuje přidaný a přirozeně přítomný cukr.</li><li>Zkontrolujte předepsaný způsob přípravy. Vločky mohou potřebovat vaření, instantní směsi se připravují podle návodu. Nezaměňujte hotovou kaši s hmotností suché směsi.</li><li>Ověřte čistou gramáž, datum minimální trvanlivosti, skladování a konečnou cenu s dopravou.</li></ul>',
