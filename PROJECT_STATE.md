@@ -4,8 +4,8 @@
 
 ## TURBO 8.12. — výběr fitness oblečení podle velikosti napříč kategoriemi
 
-- [PR #619](https://github.com/Rastty/xfit-growth-os/pull/619) OPEN: WP #26219, nový nativní rozbalovací index velikostí před kategoriemi, přesná katalogová cena pro každý typ/označení, lokální skok k jediné skutečné variantě a její partnerské nabídce. Bez JS a měření osobních rozměrů; žádná domnělá rovnocennost XXL/2XL nebo střihu. Zpětný odkaz na právě ověřený WP #2757 (tepláky). Zachován existující pinned refresh a rollback, preview/live browser ověřuje cenu, přesný cíl a skutečné rozbalení při navigaci. CI a produkce zatím nepotvrzeny.
-- Priorita: ověřit CI a produkční receipt. GSC/GA4/Affial výnos UNKNOWN; existující revenue lane samostatná.
+- [PR #619](https://github.com/Rastty/xfit-growth-os/pull/619) MERGED `62e9945fcfbb91e4a9cc905179eba62c1a41641c`, exact-head CI 48070948826 SUCCESS: WP #26219, nový nativní rozbalovací index velikostí před kategoriemi, přesná katalogová cena pro každý typ/označení, lokální skok k jediné skutečné variantě a její partnerské nabídce. Bez JS a měření osobních rozměrů; žádná domnělá rovnocennost XXL/2XL nebo střihu. Zpětný odkaz na právě ověřený WP #2757 (tepláky). Zachován existující pinned refresh a rollback, preview/live browser ověřuje cenu, přesný cíl a skutečné rozbalení při navigaci. [Release 48071062057](https://github.com/Rastty/xfit-growth-os/actions/runs/48071062057) IN_PROGRESS, produkční zápis zatím nepotvrzen.
+- Priorita: ověřit produkční receipt a reálnou použitelnost native disclosure anchorů na mobilu. GSC/GA4/Affial výnos UNKNOWN; existující revenue lane samostatná.
 
 ## TURBO 8.12. — obnovení publikačního přístupu a izolovaná oprava
 
