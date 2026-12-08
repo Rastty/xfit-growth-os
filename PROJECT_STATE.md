@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — skutečné nákupní výdaje čajů a koření
 
-- [PR #610](https://github.com/Rastty/xfit-growth-os/pull/610) OPEN, model skutečného nákupu celých balení 100 g čaje / 50 g koření, počet balení, zbytek a minimální celková útrata uvnitř stejného druhu mezi zobrazenými variantami. Zachován model 2/20 g spotřeby, původní výběr, redakční blok a pinned daily writers. Jeden release workflow se sekvenční matrix (shared lock), immutable backup, exact readback a mobile parity. CI 48029144182 IN_PROGRESS. GET-only klasifikace nejednoznačného zápisu snídaňového handoffu; žádné opakování POST. 
+- [PR #610](https://github.com/Rastty/xfit-growth-os/pull/610) MERGED `03d03c4519032724e8325329ecf8f30d2b8080c2`, model skutečného nákupu celých balení 100 g čaje / 50 g koření, počet balení, zbytek a minimální celková útrata uvnitř stejného druhu mezi zobrazenými variantami. Zachován model 2/20 g spotřeby, původní výběr, redakční blok a pinned daily writers. Jeden release workflow se sekvenční matrix (shared lock), immutable backup, exact readback a mobile parity. Exact-head CI 48029144182 SUCCESS, main CI 48029249817 SUCCESS. [Release 48029249766](https://github.com/Rastty/xfit-growth-os/actions/runs/48029249766) QUEUED; nové produkční zápisy zatím nepotvrzeny. GET-only klasifikace nejednoznačného zápisu snídaňového handoffu; žádné opakování POST. 
 - Otevřené issues analytiky/Revenue jsou samostatná lane; správná GA4/GSC a schválené/vyplacené Affial provize nadále UNKNOWN. Bez duplikace měřicího agenta. Priorita: ověřit release receipts, teprve poté případná náprava snídaňového odkazu podle GET-only důkazu.
 
 ## TURBO 8.12. — nový poradce běžných čajů
