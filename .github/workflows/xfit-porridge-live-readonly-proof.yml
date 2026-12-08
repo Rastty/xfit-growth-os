@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/xfit-porridge-live-readonly-proof.yml'
+      - 'tests/porridge_comparison_mobile.cjs'
+      - 'tests/porridge_readonly_diagnostics.cjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,7 +47,7 @@ jobs:
       - name: Install Chromium
         run: |
           npm install --no-save playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps --only-shell chromium
       - name: Verify live exact price and link parity without writes
         run: node --require ./tests/porridge_readonly_diagnostics.cjs tests/porridge_comparison_mobile.cjs live
       - name: Preserve screenshot
