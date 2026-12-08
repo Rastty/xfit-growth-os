@@ -1,5 +1,5 @@
 import unittest
-from scripts.xfit_porridge_comparison import porridge_kind, shortlist, build_document, whole_pack_cost
+from scripts.xfit_porridge_comparison import porridge_kind, shortlist, build_document, whole_pack_cost, basket_line
 from scripts.wp_publish import PublishError
 from test_equipment_comparison import item
 from test_plant_comparison import BASE,SAMPLE,catalog
@@ -48,3 +48,20 @@ class PorridgeTests(unittest.TestCase):
         self.assertIn('data-xfit-porridge-checkout-min>300,00 Kč',body)
         self.assertIn('href="#xfit-porridge-offer-2">Instantní rýžová kaše 500 g',body)
         self.assertEqual(whole_pack_cost({"mass":2000,"price":250}),(1,250,500))
+
+    def test_basket_uses_real_packs_and_optional_topping(self):
+        from decimal import Decimal
+        a=item(1,"Instantní rýžová kaše 1 kg",160,category="Snídaňové kaše")
+        b=item(2,"Instantní rýžová kaše 500 g",100,category="Snídaňové kaše")
+        s=item(3,"Slunečnicová semínka 200 g",40,category="Ořechy a semínka")
+        body=build_document(catalog(a,b,s),BASE,SAMPLE)["content"]
+        self.assertIn('href="#xfit-breakfast-basket"',body)
+        self.assertIn('data-xfit-basket-scenario="5"',body)
+        self.assertIn('data-xfit-basket-scenario="30"',body)
+        self.assertIn('data-xfit-basket-total>140,00 Kč',body)
+        self.assertIn('data-xfit-basket-total>380,00 Kč',body)
+        self.assertIn('data-xfit-basket-use-total>60,00 Kč',body)
+        self.assertEqual(body.count('class="xfit-product-card"'),2)
+        self.assertNotIn('id="xfit-breakfast-basket"',build_document(catalog(a,b),BASE,SAMPLE)["content"])
+        self.assertEqual(basket_line({"mass":200,"price":Decimal("40")},300),
+                         {"packs":2,"checkout":Decimal("80"),"left":100,"consumed":Decimal("60.00")})
