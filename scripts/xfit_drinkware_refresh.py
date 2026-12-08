@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-from scripts.xfit_drinkware_comparison import CATALOG, PREPARED, SLUG, URL, build_document, LEGACY_NAV, NAV_MARKER
+from scripts.xfit_drinkware_comparison import CATALOG, PREPARED, SLUG, URL, build_document, LEGACY_NAV, NAV_MARKER, START_BUDGET_MARKER, WHEY_URL
 from scripts.xfit_catalog_retrieval import verified_catalog_fetch_time
 from scripts.xfit_editorial_gate import check_document
 from scripts.wp_publish import (
@@ -140,6 +140,14 @@ def snapshot():
     new = splice(old, doc["content"])
     if COCKTAIL_MARKER not in old:
         verify_cocktail_target()
+    if START_BUDGET_MARKER in new and START_BUDGET_MARKER not in old:
+        target=wp_request(normalized_base(),"posts/25456?context=edit&_fields=id,slug,status,link,title,content")
+        if (target.get("id")!=25456 or target.get("slug")!="xfit-os-syrovatkovy-protein-porovnani"
+                or target.get("status")!="publish" or target.get("link")!=WHEY_URL
+                or target.get("title",{}).get("raw")!="Srovnání syrovátkových proteinů: cena, balení a typ"
+                or 'id="xfit-whey-compare"' not in target.get("content",{}).get("raw","")):
+            raise PublishError("Reviewed whey destination not verified")
+        verify_public(WHEY_URL,target["title"]["raw"],target["content"]["rendered"])
     if SNAPSHOT.exists():
         raise PublishError("Refusing to overwrite prewrite backup")
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)

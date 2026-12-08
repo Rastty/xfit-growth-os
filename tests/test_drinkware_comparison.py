@@ -30,3 +30,19 @@ class DrinkwareTests(unittest.TestCase):
         for rows in (catalog(a,dict(a,price_czk=2000),b,c),catalog(a,b,dict(c,delivery_date="10"))):
             with self.assertRaises(PublishError):
                 build_document(rows,BASE,SAMPLE)
+
+    def test_starter_budget_distinguishes_one_off_and_consumption(self):
+        rows=[row(1,"Shaker A",75),row(2,"Šejkr B",119),row(3,"Láhev C",90)]
+        self.assertNotIn('id="xfit-shaker-start-budget"',build_document(catalog(*rows),BASE,SAMPLE)["content"])
+        powders=[row(4,"Whey Protein 500 g",240,category="Syrovátkové proteiny"),
+                 row(5,"Whey Protein 1 kg",360,category="Syrovátkové proteiny"),
+                 row(6,"Whey Protein Bar 500 g",1,category="Syrovátkové proteiny")]
+        body=build_document(catalog(*rows,*powders),BASE,SAMPLE)["content"]
+        self.assertIn('href="#xfit-shaker-start-budget"',body)
+        self.assertIn('data-xfit-starter-total>315,00 Kč',body)
+        self.assertIn('data-xfit-starter-total>555,00 Kč',body)
+        self.assertIn('data-xfit-starter-use>72,00 Kč',body)
+        self.assertIn('data-xfit-starter-use>432,00 Kč',body)
+        self.assertNotIn('Whey Protein Bar',body)
+        self.assertEqual(body.count('class="xfit-product-card"'),3)
+        self.assertEqual(body.count('rel="sponsored nofollow noopener noreferrer"'),3)
