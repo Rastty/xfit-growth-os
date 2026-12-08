@@ -27,6 +27,23 @@ MAX_BYTES = 400000
 GUIDE = Path("content/revisions/drinkware-buying-guide.html")
 GUIDE_MARKER = 'id="xfit-drinkware-buying-guide-v1"'
 GUIDE_ANCHOR = "<h2>Metodika výběru</h2>"
+COCKTAIL_TARGET = "https://xfit.cz/proteinove-koktejly/"
+COCKTAIL_MARKER = 'id="xfit-drink-cocktail-route-v1"'
+COCKTAIL_BLOCK = (
+    '<aside '+COCKTAIL_MARKER+' class="google-anno-skip" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:14px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;overflow-wrap:anywhere;">'
+    '<h3 style="margin-top:0;">Nejdřív si vyberte nápoj, potom nádobu</h3>'
+    '<p>Na jednoduchý nápoj z mléka a rozpustného prášku může stačit šejkr nebo metlička. Celé ovoce, tvarohové směsi a tvrdé ořechy vyžadují vhodný způsob zpracování; šejkr nenahradí mixér. U modelu s práškem vychází použité suroviny na 29,20 Kč za přípravu. Zohledněte vlastní ceny a skutečné množství.</p>'
+    '<p style="margin-bottom:0;"><a data-google-vignette="false" href="'+COCKTAIL_TARGET+'" style="display:block;box-sizing:border-box;min-height:44px;padding:12px;background:#115e59;color:white;border-radius:8px;font-weight:700;text-decoration:none;">Šest receptů na koktejly a rozpočet přípravy →</a></p></aside>'
+)
+
+
+def verify_cocktail_target():
+    from scripts.xfit_legacy_cocktail_budget import read, TITLE as COCKTAIL_TITLE, MARKER as RECIPE_MARKER
+    row = read()
+    if row["id"] != 406 or row["content"]["raw"].count(RECIPE_MARKER)!=1:
+        raise PublishError("Exact reviewed cocktail entry not present")
+    verify_public(COCKTAIL_TARGET, COCKTAIL_TITLE, row["content"]["rendered"])
+
 
 
 
@@ -80,6 +97,12 @@ def splice(old, new):
         output = output.replace(GUIDE_ANCHOR, guide + "\n" + GUIDE_ANCHOR, 1)
     elif output.count(GUIDE_MARKER) != 1:
         raise PublishError("Duplicate drinkware buying guide marker")
+    if COCKTAIL_MARKER not in output:
+        if output.count(GUIDE_ANCHOR)!=1 or COCKTAIL_TARGET in editorial_links(output):
+            raise PublishError("Unexpected existing cocktail route or editorial anchor")
+        output=output.replace(GUIDE_ANCHOR,COCKTAIL_BLOCK+"\n"+GUIDE_ANCHOR,1)
+    elif output.count(COCKTAIL_BLOCK)!=1 or output.count(COCKTAIL_MARKER)!=1 or editorial_links(output).count(COCKTAIL_TARGET)!=1:
+        raise PublishError("Existing cocktail handoff drifted")
     check_document({"content": output}, commercial=True)
     return output
 
@@ -115,6 +138,8 @@ def snapshot():
     doc = fresh_document()
     old, modified = read_source()
     new = splice(old, doc["content"])
+    if COCKTAIL_MARKER not in old:
+        verify_cocktail_target()
     if SNAPSHOT.exists():
         raise PublishError("Refusing to overwrite prewrite backup")
     SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
