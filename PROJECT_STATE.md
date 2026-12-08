@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — rozpočtová navigace a sladidla
 
-- [PR #613](https://github.com/Rastty/xfit-growth-os/pull/613) OPEN, 6 souborů: stávající poradce sladidel model nákupu alespoň 500 g, celá balení stejného výrobku, zbytek a minimální výdaj uvnitř skupiny; nejde o stejnou sladivost ani doporučenou spotřebu. Hlavní hub 18 cest: čtyři popisy aktualizovány pro ověřené modely 100 g čaj / 50 g koření / 500 g mouka / 500 g sladidlo. Zachování všech hrefs/pořadí i redakčního obsahu. Jeden existující shared-lock workflow: nejdřív pinned sweetener refresh + live proof, poté kontrola čtyř cílů a exact hub backup/CAS/preview/live. Bez dalšího souběžného release. CI a produkce zatím nepotvrzeny.
+- [PR #613](https://github.com/Rastty/xfit-growth-os/pull/613) MERGED `50ab63c0a10c7ede88120ce34eb90958dabfd84a`, exact-head CI 48031461692 SUCCESS, 6 souborů: stávající poradce sladidel model nákupu alespoň 500 g, celá balení stejného výrobku, zbytek a minimální výdaj uvnitř skupiny; nejde o stejnou sladivost ani doporučenou spotřebu. Hlavní hub 18 cest: čtyři popisy aktualizovány pro ověřené modely 100 g čaj / 50 g koření / 500 g mouka / 500 g sladidlo. Zachování všech hrefs/pořadí i redakčního obsahu. Jeden existující shared-lock workflow: nejdřív pinned sweetener refresh + live proof, poté kontrola čtyř cílů a exact hub backup/CAS/preview/live. Bez dalšího souběžného release. [Sequential release 48031556958](https://github.com/Rastty/xfit-growth-os/actions/runs/48031556958) IN_PROGRESS; oba nové produkční zápisy zatím nepotvrzeny.
 - Priorita: ověřit #613 receipts, potom zaměřit nový růstový krok na relevantní vstupy a katalogové pokrytí, ne opakovat hotové modely. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — rozšíření mouk a reconciliace produkce
