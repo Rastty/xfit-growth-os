@@ -4,7 +4,7 @@
 
 ## TURBO 8.12. — tři cenové rozhodovací minima ořechových másel
 
-- [PR #620](https://github.com/Rastty/xfit-growth-os/pull/620) OPEN: WP #26178, model celých balení pro nákup alespoň 300 g stejné varianty, počet balení a zbytek; výběr nejvýše tří rodin vždy zachová minimum ceny balení, jednotkové ceny a skutečné útraty i pokud jde o tři různé produkty. Navigace zobrazuje všechny tři hodnoty. Zachován existující filtr práškových másel, původní redakční obsah, affiliate routing a pinned writer. Preview/live kontroluje výpočty a odpovídající cíl. CI a produkce zatím nepotvrzeny.
+- [PR #620](https://github.com/Rastty/xfit-growth-os/pull/620) MERGED `6d037486be5fe17db0a4c4ae5b99df6276814d0d`, exact-head CI 48071917161 SUCCESS: WP #26178, model celých balení pro nákup alespoň 300 g stejné varianty, počet balení a zbytek; výběr nejvýše tří rodin vždy zachová minimum ceny balení, jednotkové ceny a skutečné útraty i pokud jde o tři různé produkty. Navigace zobrazuje všechny tři hodnoty. Zachován existující filtr práškových másel, původní redakční obsah, affiliate routing a pinned writer. Preview/live kontroluje výpočty a odpovídající cíl. [Release 48071999880](https://github.com/Rastty/xfit-growth-os/actions/runs/48071999880) IN_PROGRESS, produkční zápis zatím nepotvrzen.
 - Priorita: ověřit release #620, poté posilovat organické vstupy a skutečné měření. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — výběr fitness oblečení podle velikosti napříč kategoriemi
