@@ -42,6 +42,12 @@ async function main() {
       const packValues=packs.map(t=>moneyValue(t.split('·')[1].split('za balení')[0]));
       const units=await target.locator('[data-xfit-compare-unit]').allTextContents();
       const unitValues=units.map(t=>moneyValue(t.split('/')[0]));
+      const checkoutValues=(await target.locator('[data-xfit-butter-checkout]').allTextContents()).map(t=>moneyValue(t.split(':')[1]));
+      assert.equal(moneyValue(await tile.locator('[data-xfit-butter-checkout-nav]').textContent()),Math.min(...checkoutValues));
+      assert.equal(moneyValue(await target.locator('[data-xfit-butter-checkout-min]').textContent()),Math.min(...checkoutValues));
+      const winner=await target.locator('[data-xfit-butter-best-checkout] a').getAttribute('href');
+      const index=(await target.locator('a[data-xfit-butter-compare]').evaluateAll(xs=>xs.map(a=>a.getAttribute('href')))).indexOf(winner);
+      assert.ok(index>=0&&checkoutValues[index]===Math.min(...checkoutValues));
       assert.equal(moneyValue(await tile.locator('[data-xfit-butter-pack-min]').textContent()),Math.min(...packValues));
       assert.equal(moneyValue(await tile.locator('[data-xfit-butter-unit-min]').textContent()),Math.min(...unitValues));
     }
@@ -59,6 +65,14 @@ async function main() {
       const unit=normal(await c.locator('p strong').nth(1).textContent());
       assert.ok(normal(await choice.locator('[data-xfit-compare-pack]').textContent()).includes(pack+' za balení'));
       assert.equal(normal(await choice.locator('[data-xfit-compare-unit]').textContent()),unit+' / 100 g výrobku');
+      const rawPack=await choice.locator('[data-xfit-compare-pack]').textContent();
+      const mass=Number(rawPack.split('g')[0].trim());
+      const moneyValue=t=>Number(t.replace(/[^\d,]/gu,'').replace(',','.'));
+      const price=moneyValue(rawPack.split('·')[1].split('za balení')[0]);
+      const count=Math.ceil(300/mass);
+      assert.ok(mass>0&&price>0);
+      assert.ok(Math.abs(moneyValue((await choice.locator('[data-xfit-butter-checkout]').textContent()).split(':')[1])-price*count)<0.011);
+      assert.equal(normal(await choice.locator('[data-xfit-butter-packs]').textContent()),'Balení: '+count+' · zůstane '+(count*mass-300)+' g');
       const tap=await choice.boundingBox();
       assert.ok(tap && tap.height>=44 && tap.x>=-1 && tap.x+tap.width<=376,'Overview geometry');
       const a=c.locator('a[rel~="sponsored"]');
@@ -70,7 +84,7 @@ async function main() {
     fs.mkdirSync('reports/browser-qa',{recursive:true});
     await cards.first().scrollIntoViewIfNeeded();
     await page.screenshot({path:'reports/browser-qa/nut-butter-'+phase+'.png'});
-    console.log(JSON.stringify({state:'NUT_BUTTER_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,width:375,clicked_merchant_links:0}));
+    console.log(JSON.stringify({state:'NUT_BUTTER_MOBILE_'+phase.toUpperCase()+'_VERIFIED',cards:links.length,category_price_nav_verified:true,whole_pack_checkout_verified:true,width:375,clicked_merchant_links:0}));
   } finally {await browser.close();}
 }
 main().catch(error=>{console.error('NUT_BUTTER_MOBILE_QA_FAILED: '+error.name+' '+String(error.message||'').slice(0,120));process.exitCode=2;});

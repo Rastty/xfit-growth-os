@@ -103,13 +103,27 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+MODEL_PURCHASE_GRAMS = 300
+
+
+def whole_pack_cost(row):
+    packs = (MODEL_PURCHASE_GRAMS + row["mass"] - 1) // row["mass"]
+    return packs, row["price"] * packs, packs * row["mass"] - MODEL_PURCHASE_GRAMS
+
+
 def displayed_rows(rows):
-    selected = rows[:3]
-    if not selected:
+    if not rows:
         return []
+    # Preserve the three distinct decision minima even if they are different products.
+    ranked = sorted(rows, key=lambda row: (row["unit_price"], row["price"], row["id"]))
     cheapest = min(rows, key=lambda row: (row["price"], row["unit_price"], row["id"]))
-    if cheapest not in selected:
-        selected = selected[:2] + [cheapest]
+    checkout = min(rows, key=lambda row: (whole_pack_cost(row)[1], row["price"], row["id"]))
+    selected = []
+    for row in [ranked[0], cheapest, checkout] + ranked:
+        if row not in selected:
+            selected.append(row)
+        if len(selected) == 3:
+            break
     return sorted(selected, key=lambda row: (row["unit_price"], row["price"], row["id"]))
 
 
@@ -127,12 +141,13 @@ def category_nav(groups):
             '<strong style="display:block;color:#115e59;">'+heading+'</strong>'
             '<span style="display:block;font-size:.88em;margin:4px 0;">Balení od <strong data-xfit-butter-pack-min="true">'+money(min(row["price"] for row in rows))+'</strong></span>'
             '<span style="display:block;font-size:.95em;color:#115e59;">100 g od <strong data-xfit-butter-unit-min="true">'+money(rows[0]["unit_price"])+'</strong></span>'
+            '<span style="display:block;font-size:.88em;margin:4px 0;">Nákup alespoň 300 g od <strong data-xfit-butter-checkout-nav>'+money(min(whole_pack_cost(row)[1] for row in rows))+'</strong></span>'
             '<span style="display:block;font-size:.85em;margin-top:6px;">'+count_text+' <span aria-hidden="true">→</span></span></a>'
         )
     return ('<nav aria-label="Druhy másel" id="xfit-butter-category-nav-v2" style="box-sizing:border-box;max-width:100%;margin:12px 0 16px;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 8px;"><strong>Vyberte surovinu a způsob porovnání</strong></p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">'+''.join(tiles)+'</div>'
-            '<p style="margin:10px 0 0;font-size:.9em;">Nejnižší cena balení a nejnižší cena za 100 g mohou patřit různým výrobkům. Ceny z jednoho obchodu bez dopravy; zobrazené nabídky nejsou potvrzením skladu. Pokud vám vlastní balení vyhovuje, nekupujte další.</p></nav>')
+            '<p style="margin:10px 0 0;font-size:.9em;">Nejnižší cena balení, cena za 100 g a útrata za alespoň 300 g mohou patřit různým výrobkům. Model počítá celá balení stejné varianty. Ceny z jednoho obchodu bez dopravy; zobrazené nabídky nejsou potvrzením skladu. Pokud vám vlastní balení vyhovuje, nekupujte další.</p></nav>')
 
 
 def group_overview(rows, kind, start):
@@ -141,6 +156,7 @@ def group_overview(rows, kind, start):
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-butter-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-butter-offer-' + str(index) +
@@ -148,12 +164,17 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-title style="display:block;color:#115e59;">' + title + '</strong>'
             '<span data-xfit-compare-pack style="display:block;margin:4px 0;font-size:.9em;">' + str(row["mass"]) + ' g · ' + money(row["price"]) + ' za balení' + badge + '</span>'
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
+            '<span data-xfit-butter-checkout style="display:block;font-weight:700;">Nákup alespoň 300 g: '+money(checkout)+'</span>'
+            '<span data-xfit-butter-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], rows[i]["id"]))
+    best = rows[winner]
     return (
         '<section id="xfit-butter-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">Nejlevnější balení nemusí mít nejnižší cenu na 100 g. Ceny bez dopravy a poplatků.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': nákup alespoň 300 g počítá celá balení stejné varianty, nikoli doporučenou spotřebu. Bez dopravy a poplatků.</p>'
+        '<p data-xfit-butter-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 300 g v této skupině:</strong> <a data-google-vignette="false" href="#xfit-butter-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-butter-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
