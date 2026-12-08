@@ -2,10 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — výběr fitness oblečení podle velikosti napříč kategoriemi
+
+- [PR #619](https://github.com/Rastty/xfit-growth-os/pull/619) OPEN: WP #26219, nový nativní rozbalovací index velikostí před kategoriemi, přesná katalogová cena pro každý typ/označení, lokální skok k jediné skutečné variantě a její partnerské nabídce. Bez JS a měření osobních rozměrů; žádná domnělá rovnocennost XXL/2XL nebo střihu. Zpětný odkaz na právě ověřený WP #2757 (tepláky). Zachován existující pinned refresh a rollback, preview/live browser ověřuje cenu, přesný cíl a skutečné rozbalení při navigaci. CI a produkce zatím nepotvrzeny.
+- Priorita: ověřit CI a produkční receipt. GSC/GA4/Affial výnos UNKNOWN; existující revenue lane samostatná.
+
 ## TURBO 8.12. — obnovení publikačního přístupu a izolovaná oprava
 
 - Existující autorizovaný GET-only run 48035489159 opět spuštěn přes povolenou Actions rerun funkci, attempt 2 job 147487711511 SUCCESS: WP #2757 EXACT_OLD, metadata_exact:true, public readback verified, 0 WordPress writes. Příčina předchozího HTTP 401 neprokázána; přístup nyní funguje bez změny přihlašovacích údajů v tomto cyklu. Původní ledger rezervace #363 zachována.
-- [PR #618](https://github.com/Rastty/xfit-growth-os/pull/618) MERGED `aa6a799916715f2be9144d7e649c948d264f4b31`, exact-head CI 48069761400 SUCCESS: izolovaná jednorázová obnova WP #2757 dle existujícího pravidla ledgeru pro rezervované ID, původní artifact 16156925166, přesný původní obsah, metadata a modified_gmt, nový immutable snapshot, kontrola živého cíle, jeden content-only POST, no retry a žádný workflow rerun. Ledger read-only, žádné nové rezervace či smazání. [Release 48069965075](https://github.com/Rastty/xfit-growth-os/actions/runs/48069965075) IN_PROGRESS, spuštěn až po SUCCESS #617; nový POST zatím nepotvrzen.
+- [PR #618](https://github.com/Rastty/xfit-growth-os/pull/618) MERGED `aa6a799916715f2be9144d7e649c948d264f4b31`, exact-head CI 48069761400 SUCCESS: izolovaná jednorázová obnova WP #2757 dle existujícího pravidla ledgeru pro rezervované ID, původní artifact 16156925166, přesný původní obsah, metadata a modified_gmt, nový immutable snapshot, kontrola živého cíle, jeden content-only POST, no retry a žádný workflow rerun. Ledger read-only, žádné nové rezervace či smazání. [Release 48069965075](https://github.com/Rastty/xfit-growth-os/actions/runs/48069965075) SUCCESS: WP #2757, 1895 slov, 3 staré kupony odstraněny, 1 content-only POST, immutable backup + exact public readback + live 375 PASS, ledger beze změny. Neopakovat POST.
 - Prověřeny dostupné Windsor GA4/GSC účty, žádný jednoznačně identifikovaný jako XFIT. GSC/GA4/Affial skutečný výnos nadále UNKNOWN, nepoužít data jiného webu.
 
 ## TURBO 8.12. — šejkry a koktejly
