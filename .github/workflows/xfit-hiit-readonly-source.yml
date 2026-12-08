@@ -1,0 +1,44 @@
+name: XFIT HIIT Readonly Source Review
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xfit-hiit-readonly-source.yml'
+permissions:
+  contents: read
+concurrency:
+  group: xfit-wp-heavy-reads
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      WP_BASE_URL: ${{ secrets.WP_BASE_URL || 'https://xfit.cz' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Review bounded public editorial text and raw encoding without writes
+        run: |
+          python - <<'PY'
+          import json,re,html
+          from scripts.xfit_legacy_hiit_practical import read, CORRECTIONS, URL, TITLE, sha
+          from scripts.wp_publish import verify_public
+          row=read()
+          raw=row["content"]["raw"]
+          verify_public(URL,TITLE,row["content"]["rendered"])
+          print(json.dumps({"state":"HIIT_READONLY_SOURCE_VERIFIED","post_id":row["id"],"sha256":sha(raw),"wordpress_writes":0},ensure_ascii=False))
+          for i,(old,_) in enumerate(CORRECTIONS):
+              print(json.dumps({"correction":i,"exact_count":raw.count(old)},ensure_ascii=False))
+          # Only show the six already-public prose paragraphs, not raw attributes or URLs.
+          for block in re.split(r"</(?:p|h[1-6])>|\n\s*\n",raw,flags=re.I):
+              text=html.unescape(re.sub(r"<[^>]*>","",block))
+              if re.search(r"zhubnete|spalovat kalorie|cukrovky|30 vteřin|zvedání činek|nízkonárazové",text,re.I):
+                  print(json.dumps({"public_prose":text.strip()[:1700]},ensure_ascii=False))
+          PY
