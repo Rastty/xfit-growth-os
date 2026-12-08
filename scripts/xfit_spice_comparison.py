@@ -158,12 +158,20 @@ def category_nav(groups):
             '<p style="margin:10px 0 0;font-size:.9em;">Minima platí pro zobrazené nabídky, nemusí patřit stejnému výrobku. Model 2 g je cenový přepočet, nikoli doporučené množství do receptu. Ceny bez dopravy; skutečný sklad neověřen.</p></nav>')
 
 
+MODEL_PURCHASE_GRAMS = 50
+
+def whole_pack_cost(row):
+    packs = (MODEL_PURCHASE_GRAMS + row["mass"] - 1) // row["mass"]
+    return packs, row["price"] * packs, packs * row["mass"] - MODEL_PURCHASE_GRAMS
+
+
 def group_overview(rows, kind, start):
     """Compare exactly the selected packages; distinguish upfront and unit price."""
     minimum = min(row["price"] for row in rows)
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-spice-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-spice-offer-' + str(index) +
@@ -173,12 +181,17 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 g výrobku</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">2 g: '+money((row["price"]*2/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
             '<span data-xfit-compare-month style="display:block;font-size:.85em;">10 × 2 g: '+money((row["price"]*20/row["mass"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (spotřebované množství)</span>'
+            '<span data-xfit-spice-checkout style="display:block;font-size:.9em;font-weight:700;">Nákup alespoň 50 g: '+money(checkout)+'</span>'
+            '<span data-xfit-spice-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' g</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], i))
+    best = rows[winner]
     return (
         '<section id="xfit-spice-compare-' + kind + '" class="google-anno-skip" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 g</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': model 10 × 2 g je cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': model 10 × 2 g je cena spotřeby. Samostatný model nákupu alespoň 50 g počítá celá balení stejné varianty; nejde o doporučenou spotřebu. Bez dopravy.</p>'
+        '<p data-xfit-spice-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 50 g v této skupině:</strong> <a data-google-vignette="false" href="#xfit-spice-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-spice-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Jen mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
