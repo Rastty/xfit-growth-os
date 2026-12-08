@@ -121,11 +121,35 @@ def shortlist(catalog, base, sample):
             for kind, rows in grouped.items()}
 
 
+MODEL_PURCHASE_ML = 150
+
+
+def whole_pack_cost(row):
+    packs = (MODEL_PURCHASE_ML + row["volume"] - 1) // row["volume"]
+    return packs, row["price"] * packs, packs * row["volume"] - MODEL_PURCHASE_ML
+
+
+def displayed_rows(rows):
+    if not rows:
+        return []
+    key = lambda row: (row["unit_price"], row["price"], row["title"], row["id"])
+    ranked = sorted(rows, key=key)
+    cheapest = min(rows, key=lambda row: (row["price"], row["unit_price"], row["id"]))
+    checkout = min(rows, key=lambda row: (whole_pack_cost(row)[1], row["price"], row["id"]))
+    selected = []
+    for row in [ranked[0], cheapest, checkout] + ranked:
+        if row not in selected:
+            selected.append(row)
+        if len(selected) == 3:
+            break
+    return sorted(selected, key=key)
+
+
 def category_nav(groups):
     """Visible offer minima only; volume is a label claim, not a measured spray."""
     tiles = []
     for kind, heading in GROUPS.items():
-        rows = groups[kind][:3]
+        rows = displayed_rows(groups[kind])
         if not rows:
             continue
         pack = min(row["price"] for row in rows)
@@ -140,12 +164,13 @@ def category_nav(groups):
             '<span style="display:block;margin:4px 0;font-size:.88em;">Balení od <strong data-xfit-pack-min="true">' + money(pack) + '</strong></span>'
             '<span style="display:block;font-size:.9em;">100 ml od <strong data-xfit-unit-min="true">' + money(unit) + '</strong></span>'
             '<span style="display:block;color:#115e59;">5 ml od <strong data-xfit-portion-min="true">' + money(portion) + '</strong></span>'
+            '<span style="display:block;margin-top:4px;font-size:.88em;">Nákup alespoň 150 ml od <strong data-xfit-oil-checkout-nav>'+money(min(whole_pack_cost(row)[1] for row in rows))+'</strong></span>'
             '<span style="display:block;margin-top:6px;font-size:.85em;">' + count_label + ' <span aria-hidden="true">→</span></span></a>'
         )
     return ('<nav id="xfit-oil-nav" aria-label="Druhy olejů ve spreji" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
             '<p style="margin:0 0 8px;"><strong>Vyberte druh oleje a porovnejte náklady</strong></p>'
             '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;max-width:100%;">' + ''.join(tiles) + '</div>'
-            '<p style="margin:10px 0 0;font-size:.9em;">Minima jsou ze zobrazených variant a nemusí patřit stejnému výrobku. Model 5 ml není množství jednoho stisku. Ceny z jednoho obchodu bez dopravy; skutečný sklad není potvrzen.</p>'
+            '<p style="margin:10px 0 0;font-size:.9em;">Minima jsou ze zobrazených variant a nemusí patřit stejnému výrobku. Model 5 ml není množství jednoho stisku. Nákup alespoň 150 ml počítá celá balení stejné varianty. Ceny z jednoho obchodu bez dopravy; skutečný sklad není potvrzen.</p>'
             '<p style="margin:10px 0 0;"><strong>Alternativa bez nákupu:</strong> běžný olej z domácnosti a štětec na chladné nádobí. Pro srovnání použijte cenu stejného objemu.</p></nav>')
 
 
@@ -155,6 +180,7 @@ def group_overview(rows, kind, start):
     tiles = []
     for index, row in enumerate(rows, start):
         title = html.escape(row["title"])
+        packs, checkout, remaining = whole_pack_cost(row)
         badge = (" · nejnižší cena balení ve výběru" if row["price"] == minimum else "")
         tiles.append(
             '<a data-xfit-oil-compare="' + str(index) + '" data-google-vignette="false" href="#xfit-oil-offer-' + str(index) +
@@ -164,12 +190,17 @@ def group_overview(rows, kind, start):
             '<strong data-xfit-compare-unit style="display:block;font-size:1.2em;color:#115e59;">' + money(row["unit_price"]) + ' / 100 ml obsahu</strong>'
             '<span data-xfit-compare-portion style="display:block;margin:4px 0;font-size:.9em;">5 ml: '+money((row["price"]*5/row["volume"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+'</span>'
             '<span data-xfit-compare-batch style="display:block;font-size:.85em;">150 ml: '+money((row["price"]*150/row["volume"]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))+' (modelová spotřeba)</span>'
+            '<span data-xfit-oil-checkout style="display:block;font-weight:700;">Nákup alespoň 150 ml: '+money(checkout)+'</span>'
+            '<span data-xfit-oil-packs style="display:block;font-size:.85em;">Balení: '+str(packs)+' · zůstane '+str(remaining)+' ml</span>'
             '<span style="display:block;font-size:.85em;color:#33453e;margin-top:4px;">Detail varianty <span aria-hidden="true">→</span></span></a>'
         )
+    winner = min(range(len(rows)), key=lambda i: (whole_pack_cost(rows[i])[1], rows[i]["price"], rows[i]["id"]))
+    best = rows[winner]
     return (
         '<section id="xfit-oil-compare-' + kind + '" aria-label="Rychlé cenové porovnání" style="scroll-margin-top:100px;box-sizing:border-box;max-width:100%;margin:12px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<p style="margin:0 0 8px;"><strong>' + str(len(rows)) + ' vybraných nabídek · od ' + money(rows[0]["unit_price"]) + ' za 100 ml</strong></p>'
-        '<p style="margin:0 0 12px;font-size:.9em;">150 ml = 30 × 5 ml; cena spotřeby, nikoli nákup celých balení. Bez dopravy.</p>'
+        '<p style="margin:0 0 12px;font-size:.9em;">' + GROUPS[kind] + ': 150 ml = 30 × 5 ml je cena spotřeby; nákup alespoň 150 ml zahrnuje celá balení stejné varianty. Nejde o doporučenou spotřebu. Bez dopravy.</p>'
+        '<p data-xfit-oil-best-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za alespoň 150 ml v této skupině:</strong> <a data-google-vignette="false" href="#xfit-oil-offer-'+str(start+winner)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-oil-checkout-min>'+money(whole_pack_cost(best)[1])+'</strong>. Mezi zobrazenými variantami.</p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">' + ''.join(tiles) + '</div></section>'
     )
 
@@ -192,7 +223,7 @@ def build_document(catalog, base, sample):
             continue
         parts += ['<h2 id="xfit-oil-'+kind+'">'+heading+' – katalogové nabídky</h2>',
                   '<p>Porovnejte čistý objem a cenu; ověřte přesnou příchuť, složení, doporučené použití a bezpečnostní pokyny.</p>']
-        selected = groups[kind][:3]
+        selected = displayed_rows(groups[kind])
         parts += [group_overview(selected, kind, n+1), '<div class="xfit-oil-card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:100%;box-sizing:border-box;">']
         for item in selected:
             n+=1
