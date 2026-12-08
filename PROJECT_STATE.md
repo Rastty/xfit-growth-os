@@ -2,9 +2,15 @@
 
 **Cíl:** Důvěryhodný český fitness, výživový a suplementový poradce: relevantní návštěva → poctivé rozhodnutí (i nic nekoupit) → ověřená nabídka → skutečně schválená a vyplacená affiliate provize. PR, CI ani merge samy nejsou produkčním nasazením ani ziskem.
 
+## TURBO 8.12. — obnovení publikačního přístupu a izolovaná oprava
+
+- Existující autorizovaný GET-only run 48035489159 opět spuštěn přes povolenou Actions rerun funkci, attempt 2 job 147487711511 SUCCESS: WP #2757 EXACT_OLD, metadata_exact:true, public readback verified, 0 WordPress writes. Příčina předchozího HTTP 401 neprokázána; přístup nyní funguje bez změny přihlašovacích údajů v tomto cyklu. Původní ledger rezervace #363 zachována.
+- [PR #618](https://github.com/Rastty/xfit-growth-os/pull/618) OPEN: izolovaná jednorázová obnova WP #2757 dle existujícího pravidla ledgeru pro rezervované ID, původní artifact 16156925166, přesný původní obsah, metadata a modified_gmt, nový immutable snapshot, kontrola živého cíle, jeden content-only POST, no retry a žádný workflow rerun. Ledger read-only, žádné nové rezervace či smazání. CI a produkce zatím nepotvrzeny. Spustit až po vyhodnocení #617, bez konkurenčního pending release.
+- Prověřeny dostupné Windsor GA4/GSC účty, žádný jednoznačně identifikovaný jako XFIT. GSC/GA4/Affial skutečný výnos nadále UNKNOWN, nepoužít data jiného webu.
+
 ## TURBO 8.12. — šejkry a koktejly
 
-- [PR #617](https://github.com/Rastty/xfit-growth-os/pull/617) OPEN: stávající WP #26176, přesný blok obousměrného propojení na ověřený WP #406, praktická volba šejkr vs mixér a model ceny 29,20 Kč. Existující pinned refresh, kontrola cíle před první změnou, immutable backup a idempotence; zachování redakčního obsahu mimo blok. Exact-head CI 48035789758 SUCCESS. Merge a produkční zápis pozastaveny do potvrzení autorizovaného WP přístupu po HTTP 401. Žádný nový WordPress zápis v tomto cyklu.
+- [PR #617](https://github.com/Rastty/xfit-growth-os/pull/617) MERGED `02853bc36d910eb0769576b18b1b8348611b3185`: stávající WP #26176, přesný blok obousměrného propojení na ověřený WP #406, praktická volba šejkr vs mixér a model ceny 29,20 Kč. Existující pinned refresh, kontrola cíle před první změnou, immutable backup a idempotence; zachování redakčního obsahu mimo blok. Exact-head CI 48035789758 SUCCESS. Autorizovaný přístup potvrzen obnoveným GET-only run 48035489159 attempt 2 SUCCESS. [Release 48069487234](https://github.com/Rastty/xfit-growth-os/actions/runs/48069487234) IN_PROGRESS, produkční zápis dosud nepotvrzen. Žádný nový WordPress zápis v tomto cyklu.
 - Priorita: ověřit autorizovaný REST GET existujícím schváleným přístupem; pokud stále 401, vlastník prověří WP application password a oprávnění. Poté #617 release a oddělené GET-only srovnání WP #2757 s immutable zálohou, bez automatického opakování rezervovaného zápisu. GSC/GA4/Affial výnos UNKNOWN.
 
 ## TURBO 8.12. — pánské fitness tepláky
