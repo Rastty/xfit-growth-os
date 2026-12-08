@@ -1,10 +1,7 @@
 name: XFIT Tea Comparison First Live Release
+# Initial publication completed: WP #26648. Manual new-only check only.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/xfit-tea-comparison-first-live.yml'
 permissions:
   contents: read
 concurrency:
