@@ -3,8 +3,8 @@ import re
 from datetime import datetime, timezone
 from unittest.mock import patch
 from scripts.xfit_drinkware_comparison import build_document, NAV_MARKER, LEGACY_NAV
-from scripts.xfit_drinkware_refresh import splice, segments, START, END, LEGACY_END
-from scripts.wp_publish import MARKER, PublishError
+from scripts.xfit_drinkware_refresh import splice, segments, START, END, LEGACY_END, COCKTAIL_BLOCK, COCKTAIL_MARKER, COCKTAIL_TARGET
+from scripts.wp_publish import MARKER, PublishError, editorial_links
 from test_drinkware_comparison import BASE, SAMPLE, catalog, row
 
 
@@ -38,6 +38,16 @@ class DrinkwareRefreshTests(unittest.TestCase):
         upgraded = splice(old, body)
         self.assertIn('xfit-drinkware-buying-guide-v1', upgraded)
         self.assertEqual(splice(upgraded, body), upgraded)
+
+    def test_cocktail_handoff_is_exact_and_idempotent(self):
+        body=source()
+        original=splice(MARKER+"\n"+body,body).replace(COCKTAIL_BLOCK+"\n","",1)
+        changed=splice(original,body)
+        self.assertEqual(changed.replace(COCKTAIL_BLOCK+"\n","",1),original)
+        self.assertEqual(editorial_links(changed).count(COCKTAIL_TARGET),1)
+        self.assertEqual(splice(changed,body),changed)
+        with self.assertRaises(PublishError):
+            splice(changed.replace("Nejdřív si vyberte nápoj","Jiný text"),body)
 
     def test_migrate_exact_old_nav(self):
         body=source()
