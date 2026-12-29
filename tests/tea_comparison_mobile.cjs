@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {navigatePublicGet} = require('../scripts/xfit_mobile_navigation.cjs');
 const URL = 'https://xfit.cz/xfit-os-sypane-caje-porovnani/';
 async function main() {
   const phase = process.argv[2];
@@ -15,7 +16,7 @@ async function main() {
     const expectedNav=await page.locator('#xfit-tea-nav [data-xfit-tea-kind]').allTextContents();
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
-      await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
+      await navigatePublicGet(page,URL,{timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
     const nav=page.locator('#xfit-tea-nav');
