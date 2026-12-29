@@ -1,6 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {navigatePublicGet} = require('../scripts/xfit_mobile_navigation.cjs');
+const {firstDifference} = require('../scripts/xfit_rendered_text.cjs');
 const URL = 'https://xfit.cz/xfit-os-snidane-instantni-kase-porovnani/';
 async function main() {
   const phase = process.argv[2];
@@ -17,7 +19,7 @@ async function main() {
     const expectedNav=await page.locator('#xfit-porridge-nav [data-xfit-porridge-kind]').allTextContents();
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
-      await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
+      await navigatePublicGet(page,URL,{timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
     const nav=page.locator('#xfit-porridge-nav');
@@ -98,11 +100,10 @@ async function main() {
     const basket=page.locator('#xfit-breakfast-basket');
     assert.equal(await basket.count(),expectedBasket);
     if(expectedBasket){
-      // WordPress inserts formatting whitespace between HTML nodes (proven by
-      // read-only run 48086813994); preserve all non-whitespace content.
+      // WordPress reformats whitespace and typography when it renders a post.
       // Individual price, quantity, link and layout assertions below stay exact.
-      const contentCharacters=t=>t.replace(/\s+/gu,'');
-      assert.equal(contentCharacters(await basket.textContent()),contentCharacters(expectedBasketText),'Basket content differs beyond formatting whitespace');
+      const difference=firstDifference(await basket.textContent(),expectedBasketText);
+      assert.equal(difference,null,'Basket content differs: '+difference);
       assert.equal(await nav.locator('a[href="#xfit-breakfast-basket"]').count(),1);
       const scenarios=basket.locator('details[data-xfit-basket-scenario]');
       assert.equal(await scenarios.count(),2);

@@ -1,6 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {navigatePublicGet} = require('../scripts/xfit_mobile_navigation.cjs');
+const {firstDifference} = require('../scripts/xfit_rendered_text.cjs');
 const URL = 'https://xfit.cz/xfit-os-sejkry-a-sportovni-lahve/';
 async function main() {
   const phase = process.argv[2];
@@ -18,7 +20,7 @@ async function main() {
     const expectedPurpose=await purpose.locator('[data-xfit-drink-purpose]').allTextContents();
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
-      await page.goto(URL,{waitUntil:'domcontentloaded',timeout:45000});
+      await navigatePublicGet(page,URL,{timeout:45000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
     assert.equal(await purpose.count(),1);
@@ -61,7 +63,8 @@ async function main() {
     const starter=page.locator('#xfit-shaker-start-budget');
     assert.equal(await starter.count(),expectedStarter);
     if(expectedStarter){
-      assert.equal(normal(await starter.textContent()),normal(expectedStarterText));
+      const difference=firstDifference(await starter.textContent(),expectedStarterText);
+      assert.equal(difference,null,'Starter content differs: '+difference);
       assert.equal(await purpose.locator('a[href="#xfit-shaker-start-budget"]').count(),1);
       const scenarios=starter.locator('details[data-xfit-starter-scenario]');
       assert.equal(await scenarios.count(),2);

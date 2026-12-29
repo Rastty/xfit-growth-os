@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const {navigatePublicGet} = require('../scripts/xfit_mobile_navigation.cjs');
 const URL = 'https://xfit.cz/xfit-os-vybaveni-na-domaci-cviceni-nabidky/';
 async function main() {
   const phase = process.argv[2];
@@ -27,7 +28,7 @@ async function main() {
     const expectedNav=['#xfit-gear-mat','#xfit-gear-band',...expectedOptional.map(id=>'#'+id),'#xfit-gear-budget-v1'];
     if(phase === 'live'){
       await page.setExtraHTTPHeaders({'Cache-Control':'no-cache','Pragma':'no-cache'});
-      await page.goto(URL,{waitUntil:'domcontentloaded',timeout:60000});
+      await navigatePublicGet(page,URL,{timeout:45000});
       await budget.waitFor({state:'visible',timeout:15000});
       assert.equal(new global.URL(page.url()).pathname, new global.URL(URL).pathname);
     }
