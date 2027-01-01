@@ -56,5 +56,16 @@ class BeginnerCreatineCostTests(unittest.TestCase):
         ):
             self.assertIn(text, body)
 
+    def test_larger_pack_break_even_depends_on_used_weight(self):
+        body = json.loads(Path(
+            'content/revisions/editor-beginner-creatine-cost.json'
+        ).read_text(encoding='utf-8'))['replacement']
+        self.assertIn('250 g a 500 g včetně dopravy a poplatků', body)
+        self.assertEqual(Fraction(500, 250), 2)
+        self.assertIn('méně než dvojnásobek ceny menšího', body)
+        self.assertIn('jen 250 g a zbytek vyhodíte, rozhoduje nižší '
+                      'celková cena objednávky', body)
+
+
 if __name__ == '__main__':
     unittest.main()
