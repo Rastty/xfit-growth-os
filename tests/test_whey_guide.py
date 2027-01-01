@@ -36,6 +36,15 @@ class WheyTests(unittest.TestCase):
         self.assertIn('id="xfit-whey-compare" class="google-anno-skip"',body)
         self.assertEqual(body.count('class="xfit-product-card"'),3)
 
+    def test_lowest_checkout_shows_whole_packs_and_remainder(self):
+        # The two-kilogram pack costs less per gram, but two smaller packs cost less at checkout.
+        self.catalog["products"][0] = offer(11, "Whey WPC 2kg", 1200)
+        body = build_document(self.catalog, BASE, SAMPLE)["content"]
+        summary = body.split('<p data-xfit-whey-lowest-checkout', 1)[1].split('</p>', 1)[0]
+        self.assertIn("Whey Concentrate 500g", summary)
+        self.assertIn("900,00 Kč", summary)
+        self.assertIn("Nákup: 2 × 500 g. Po využití 900 g zbude 100 g prášku.", summary)
+
     def test_whey_document(self):
         doc=build_document(self.catalog,BASE,SAMPLE)
         self.assertEqual(doc["slug"],"xfit-os-syrovatkovy-protein-porovnani")

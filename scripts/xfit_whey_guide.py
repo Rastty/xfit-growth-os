@@ -71,12 +71,14 @@ def comparison_overview(chosen):
         )
     checkout_index = min(range(len(chosen)), key=lambda i: (model_checkout(chosen[i])[3], chosen[i]["price_czk"], i))
     best = chosen[checkout_index]
+    _, _, pack_count, total, leftover = model_checkout(best)
     return (
         '<section id="xfit-whey-compare" class="google-anno-skip" aria-label="Rychlé porovnání všech balení" style="box-sizing:border-box;max-width:100%;margin:16px 0;padding:12px;border:1px solid #b9d1c8;border-radius:12px;background:#f4f9f6;color:#172d26;">'
         '<h2 style="margin:0 0 8px;font-size:1.3rem;line-height:1.3;color:#172d26;">Všechna balení na jednom místě</h2>'
         '<p style="margin:0 0 12px;font-size:.9em;">'+str(len(chosen))+' vybraných nabídek z jednoho obchodu, seřazeno podle ceny za 100 g prášku. Cena bez dopravy; nejde o cenu čistých bílkovin ani srovnání kvality.</p>'
         '<p style="margin:0 0 12px;font-size:.9em;"><strong>Model 900 g = 30 × 30 g prášku.</strong> Jde jen o cenový scénář, nikoli doporučené dávkování ani 900 g skutečných bílkovin. Cena spotřeby je poměrná; při objednávce zaplatíte celá balení. Zbytek můžete využít později, pokud to dovolí etiketa a skladování.</p>'
-        '<p data-xfit-whey-lowest-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za celá balení pro model 900 g:</strong> <a data-google-vignette="false" href="#xfit-offer-'+str(checkout_index+1)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-whey-checkout-min>'+money(model_checkout(best)[3])+'</strong> bez dopravy. Jen mezi zobrazenými variantami.</p>'
+        '<p data-xfit-whey-lowest-checkout style="padding:10px;border:1px solid #b9d1c8;border-radius:8px;background:#fff;"><strong>Nejnižší útrata za celá balení pro model 900 g:</strong> <a data-google-vignette="false" href="#xfit-offer-'+str(checkout_index+1)+'">'+html.escape(best["title"])+'</a> · <strong data-xfit-whey-checkout-min>'+money(total)+'</strong> bez dopravy. Jen mezi zobrazenými variantami.'
+        '<span style="display:block;margin-top:6px;">Nákup: '+str(pack_count)+' × '+str(best["mass_g"])+' g. Po využití 900 g zbude '+str(leftover)+' g prášku.</span></p>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;max-width:100%;box-sizing:border-box;">'+''.join(rows)+'</div>'
         '<p style="margin:10px 0 0;"><a href="#xfit-vyber-podle-rozpoctu" style="display:block;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#115e59;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Vybrat podle maximálního rozpočtu <span aria-hidden="true">→</span></a></p></section>'
     )
